@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toontagram AI - Video Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:#fff;
+ background:#090b18;
+}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:20px 7%;
+ border-bottom:1px solid #252943;
+}
+.logo{font-size:25px;font-weight:800;color:#a78bfa}
+nav a{color:#ddd;text-decoration:none;margin-left:20px}
+.hero{
+ text-align:center;
+ padding:65px 20px 35px;
+ background:radial-gradient(ellipse at top,#30205d,#090b18 70%);
+}
+h1{font-size:42px;margin:10px}
+h1 span{color:#a78bfa}
+.hero p{color:#c1c3d5;line-height:1.6}
+.panel{
+ max-width:650px;
+ margin:25px auto;
+ padding:25px;
+ background:#15182b;
+ border:1px solid #333653;
+ border-radius:18px;
+ text-align:left;
+}
+label{display:block;margin:18px 0 9px;font-weight:bold}
+textarea,select{
+ width:100%;
+ padding:14px;
+ border-radius:10px;
+ border:1px solid #414563;
+ background:#0d1020;
+ color:white;
+ font-size:16px;
+}
+textarea{min-height:120px;resize:vertical}
+button{
+ width:100%;
+ margin-top:22px;
+ padding:16px;
+ border:0;
+ border-radius:10px;
+ background:linear-gradient(90deg,#7c3aed,#a855f7);
+ color:white;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.note{font-size:12px;color:#aeb1c8;line-height:1.5}
+.features{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:15px;
+ max-width:900px;
+ margin:35px auto;
+ padding:0 15px;
+}
+.feature{
+ background:#15182b;
+ border:1px solid #292e49;
+ padding:20px;
+ border-radius:14px;
+ text-align:center;
+}
+.feature strong{display:block;margin-bottom:8px}
+.feature p{font-size:13px;color:#b7bad0}
+footer{text-align:center;padding:30px;color:#999db5}
+@media(max-width:600px){
+ h1{font-size:32px}
+ nav a{margin-left:8px;font-size:13px}
+ .features{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">TOONTAGRAM AI</div>
+ <nav>
+  <a href="#studio">Studio</a>
+  <a href="#features">Features</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <h1>Create <span>AI Videos</span></h1>
+ <p>Turn your imagination into amazing cartoon stories and videos.<br>
+ Your creativity. Your AI studio.</p>
+</section>
+
+<section class="panel" id="studio">
+ <h2>🎬 AI Video Studio</h2>
+ <p style="color:#b9bad0">Describe the video you want to create.</p>
+
+ <label for="prompt">Your Video Idea</label>
+ <textarea id="prompt" maxlength="2000"
+ placeholder="Example: A cute cartoon boy exploring a magical forest..."></textarea>
+
+ <label for="style">Video Style</label>
+ <select id="style">
+  <option>3D Cartoon</option>
+  <option>Anime</option>
+  <option>Realistic</option>
+  <option>Kids Animation</option>
+  <option>Fantasy</option>
+ </select>
+
+ <label for="duration">Video Duration</label>
+ <select id="duration">
+  <option value="10">10 Seconds</option>
+ </select>
+
+ <button id="generate">✨ Generate AI Video</button>
+ <p class="note" id="status">
+ Public user limit: 10 seconds per video.
+ </p>
+</section>
+
+<section class="features" id="features">
+ <div class="feature">
+  <strong>🎨 AI Characters</strong>
+  <p>Create your own cartoon characters.</p>
+ </div>
+ <div class="feature">
+  <strong>📖 AI Stories</strong>
+  <p>Turn your imagination into stories.</p>
+ </div>
+ <div class="feature">
+  <strong>🎬 AI Videos</strong>
+  <p>Create animated videos from ideas.</p>
+ </div>
+</section>
+
+<footer>
+ TOONTAGRAM AI © 2026<br>
+ Made for creative minds.
+</footer>
+
+<script>
+document.getElementById("generate").addEventListener("click",function(){
+ const prompt=document.getElementById("prompt").value.trim();
+ const status=document.getElementById("status");
+
+ if(!prompt){
+  status.textContent="Please write your video idea first.";
+  return;
+ }
+
+ status.textContent=
+ "Your video idea is ready. AI generation engine connection is the next development step.";
+});
+</script>
+
+</body>
+  </html>
+                                 
