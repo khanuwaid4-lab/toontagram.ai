@@ -25,7 +25,7 @@ button.primary{width:100%;margin-top:22px;padding:16px;border:0;border-radius:10
 button.primary:disabled{opacity:0.6;cursor:not-allowed}
 .note{font-size:13px;color:#aeb1c8;line-height:1.5;margin-top:12px;word-break:break-word}
 .video-wrap{margin-top:18px;display:none;background:#0d1020;border:1px solid #333653;border-radius:12px;padding:14px}
-video{width:100%;border-radius:10px;background:#000;display:block}
+video,canvas.stage{width:100%;border-radius:10px;background:#000;display:block}
 .dl-btn{display:inline-block;width:100%;text-align:center;margin-top:12px;padding:14px;border-radius:10px;background:#10b981;color:#062016;font-weight:bold;text-decoration:none}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;max-width:900px;margin:35px auto;padding:0 15px}
 .feature{background:#15182b;border:1px solid #292e49;padding:20px;border-radius:14px;text-align:center}
@@ -80,8 +80,9 @@ footer{text-align:center;padding:30px;color:#999db5}
  <p class="note" id="status">Public user limit: 10 seconds per video.</p>
 
  <div class="video-wrap" id="videoWrap">
-  <video id="player" controls playsinline></video>
-  <a id="downloadLink" class="dl-btn" download="toontagram-ai-video.webm">⬇️ Download Video</a>
+  <video id="player" controls playsinline style="display:none"></video>
+  <canvas id="stageCanvas" class="stage" width="640" height="360" style="display:none"></canvas>
+  <a id="downloadLink" class="dl-btn" download="toontagram-ai-video.webm" style="display:none">⬇️ Download Result</a>
  </div>
 </section>
 
@@ -99,7 +100,10 @@ const statusEl = document.getElementById("status");
 const genBtn = document.getElementById("generate");
 const videoWrap = document.getElementById("videoWrap");
 const player = document.getElementById("player");
+const stageCanvas = document.getElementById("stageCanvas");
 const downloadLink = document.getElementById("downloadLink");
+
+let animTimer = null;
 
 function pickMimeType() {
   if (typeof MediaRecorder === "undefined") return "";
@@ -134,54 +138,24 @@ document.getElementById("unlockBtn").addEventListener("click", async () => {
 });
 
 genBtn.addEventListener("click", () => {
-  const prompt = document.getElementById("prompt").value.trim();
+  const promptInput = document.getElementById("prompt").value.trim();
+  const promptText = promptInput || "3D Animal Dance video";
   const style = document.getElementById("style").value;
   const totalSec = parseInt(durationEl.value, 10) || 10;
 
-  if (!prompt) {
-    statusEl.textContent = "Please type your video idea first.";
-    return;
-  }
-
-  if (typeof MediaRecorder === "undefined") {
-    statusEl.textContent = "Video recording is not supported in this browser.";
-    return;
+  if (animTimer) {
+    clearInterval(animTimer);
+    animTimer = null;
   }
 
   genBtn.disabled = true;
-  videoWrap.style.display = "none";
+  videoWrap.style.display = "block";
+  player.style.display = "none";
+  stageCanvas.style.display = "block";
+  downloadLink.style.display = "none";
   statusEl.textContent = "Starting video renderer...";
 
-  const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 360;
-  const ctx = canvas.getContext("2d");
-
-  const videoStream = canvas.captureStream ? canvas.captureStream(20) : null;
-  if (!videoStream) {
-    statusEl.textContent = "Canvas stream not supported on this device.";
-    genBtn.disabled = false;
-    return;
-  }
-
-  const mimeType = pickMimeType();
-  const chunks = [];
-  let recorder;
-
-  try {
-    recorder = mimeType
-      ? new MediaRecorder(videoStream, { mimeType })
-      : new MediaRecorder(videoStream);
-  } catch (err) {
-    statusEl.textContent = "Recorder error: " + err.message;
-    genBtn.disabled = false;
-    return;
-  }
-
-  recorder.ondataavailable = e => {
-    if (e.data && e.data.size > 0) chunks.push(e.data);
-  };
-
+  const ctx = stageCanvas.getContext("2d");
   const animals = ["🦁", "🐘", "🐒", "🦒", "🦓", "🐯"];
   const palettes = [
     ["#1e1b4b", "#4c1d95", "#f59e0b"],
@@ -190,23 +164,71 @@ genBtn.addEventListener("click", () => {
     ["#1e3a8a", "#2563eb", "#38bdf8"]
   ];
 
-  const start = performance.now();
-  const durationMs = totalSec * 1000;
+  let recorder = null;
+  let chunks = [];
+  let recorderStopped = false;
+  const mimeType = pickMimeType();
 
-  function drawFrame(now) {
-    const elapsed = now - start;
-    const t = elapsed / 1000;
+  try {
+    if (typeof stageCanvas.captureStream === "function" && typeof MediaRecorder !== "undefined") {
+      const stream = stageCanvas.captureStream(15);
+      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        if (recorderStopped) return;
+        recorderStopped = true;
+        if (chunks.length > 0) {
+          const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+          const url = URL.createObjectURL(blob);
+          player.src = url;
+          player.style.display = "block";
+          stageCanvas.style.display = "none";
+          downloadLink.href = url;
+          downloadLink.download = "toontagram-ai-video.webm";
+          downloadLink.textContent = "⬇️ Download Video";
+          downloadLink.style.display = "inline-block";
+          statusEl.textContent = `Video ready (${totalSec}s)! Tap play or download below.`;
+        } else {
+          showFrameFallback("Browser video stream empty — scene frame ready to download.");
+        }
+        genBtn.disabled = false;
+      };
+      recorder.start(250);
+    }
+  } catch (err) {
+    recorder = null;
+  }
+
+  function showFrameFallback(msg) {
+    try {
+      downloadLink.href = stageCanvas.toDataURL("image/png");
+      downloadLink.download = "toontagram-scene.png";
+      downloadLink.textContent = "⬇️ Download Scene Frame";
+      downloadLink.style.display = "inline-block";
+    } catch (e) {}
+    statusEl.textContent = msg;
+    genBtn.disabled = false;
+  }
+
+  const start = Date.now();
+  const endTime = start + totalSec * 1000;
+
+  function renderOnce() {
+    const now = Date.now();
+    const t = Math.max(0, (now - start) / 1000);
     const sceneIdx = Math.floor(t / 2.5) % palettes.length;
     const [c1, c2, accent] = palettes[sceneIdx];
 
-    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    const grad = ctx.createLinearGradient(0, 0, stageCanvas.width, stageCanvas.height);
     grad.addColorStop(0, c1);
     grad.addColorStop(1, c2);
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, stageCanvas.width, stageCanvas.height);
 
-    ctx.fillStyle = "rgba(0,0,0,0.28)";
-    ctx.fillRect(0, 275, canvas.width, 85);
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.fillRect(0, 275, stageCanvas.width, 85);
 
     ctx.font = "54px sans-serif";
     ctx.textAlign = "center";
@@ -218,39 +240,38 @@ genBtn.addEventListener("click", () => {
 
     ctx.fillStyle = accent;
     ctx.font = "bold 18px Arial";
-    ctx.fillText(`TOONTAGRAM AI • ${style.toUpperCase()}`, canvas.width / 2, 34);
+    ctx.fillText(`TOONTAGRAM AI • ${style.toUpperCase()}`, stageCanvas.width / 2, 34);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 16px Arial";
-    const shortTitle = prompt.length > 48 ? prompt.slice(0, 48) + "..." : prompt;
-    ctx.fillText(shortTitle, canvas.width / 2, 312);
+    const shortTitle = promptText.length > 48 ? promptText.slice(0, 48) + "..." : promptText;
+    ctx.fillText(shortTitle, stageCanvas.width / 2, 312);
 
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "13px Arial";
-    ctx.fillText(`Scene ${sceneIdx + 1} • ${Math.min(totalSec, Math.ceil(t))}s / ${totalSec}s`, canvas.width / 2, 338);
+    ctx.fillText(`Scene ${sceneIdx + 1} • ${Math.min(totalSec, Math.ceil(t))}s / ${totalSec}s`, stageCanvas.width / 2, 338);
 
-    statusEl.textContent = `Rendering video... ${Math.min(100, Math.round((elapsed / durationMs) * 100))}%`;
+    const pct = Math.min(100, Math.round((t / totalSec) * 100));
+    statusEl.textContent = `Animating scene... ${pct}%`;
 
-    if (elapsed < durationMs) {
-      requestAnimationFrame(drawFrame);
-    } else {
-      recorder.stop();
+    if (now >= endTime) {
+      clearInterval(animTimer);
+      animTimer = null;
+
+      if (recorder && recorder.state !== "inactive") {
+        try {
+          recorder.stop();
+        } catch (e) {
+          showFrameFallback("Recorder stopped — scene frame ready to download.");
+        }
+      } else {
+        showFrameFallback("Scene animation complete! Tap download below to save frame.");
+      }
     }
   }
 
-  recorder.onstop = () => {
-    const finalType = mimeType || "video/webm";
-    const blob = new Blob(chunks, { type: finalType });
-    const url = URL.createObjectURL(blob);
-    player.src = url;
-    downloadLink.href = url;
-    videoWrap.style.display = "block";
-    statusEl.textContent = `Video ready (${totalSec}s)! Tap play or download below.`;
-    genBtn.disabled = false;
-  };
-
-  recorder.start(250);
-  requestAnimationFrame(drawFrame);
+  renderOnce();
+  animTimer = setInterval(renderOnce, 100);
 });
 </script>
 </body>
