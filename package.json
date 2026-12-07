@@ -1,0 +1,14 @@
+
+{
+  "name": "toontagram-ai",
+  "version": "1.0.0",
+  "description": "Toontagram AI video creation platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=18"
+  }
+}
