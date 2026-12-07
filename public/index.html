@@ -23,7 +23,7 @@ textarea{min-height:110px;resize:vertical}
 .owner-btn{width:auto;padding:14px 18px;background:#252943;color:#fff;border:1px solid #414563;border-radius:10px;font-weight:bold;cursor:pointer}
 button.primary{width:100%;margin-top:22px;padding:16px;border:0;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:white;font-size:17px;font-weight:bold;cursor:pointer}
 button.primary:disabled{opacity:0.6;cursor:not-allowed}
-.note{font-size:13px;color:#aeb1c8;line-height:1.5;margin-top:12px}
+.note{font-size:13px;color:#aeb1c8;line-height:1.5;margin-top:12px;word-break:break-word}
 .video-wrap{margin-top:18px;display:none;background:#0d1020;border:1px solid #333653;border-radius:12px;padding:14px}
 video{width:100%;border-radius:10px;background:#000;display:block}
 .dl-btn{display:inline-block;width:100%;text-align:center;margin-top:12px;padding:14px;border-radius:10px;background:#10b981;color:#062016;font-weight:bold;text-decoration:none}
@@ -101,6 +101,15 @@ const videoWrap = document.getElementById("videoWrap");
 const player = document.getElementById("player");
 const downloadLink = document.getElementById("downloadLink");
 
+function pickMimeType() {
+  if (typeof MediaRecorder === "undefined") return "";
+  const types = ["video/webm;codecs=vp8", "video/webm", "video/mp4"];
+  for (const t of types) {
+    if (MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return "";
+}
+
 document.getElementById("unlockBtn").addEventListener("click", async () => {
   const key = document.getElementById("ownerKey").value.trim();
   if (!key) return;
@@ -124,7 +133,7 @@ document.getElementById("unlockBtn").addEventListener("click", async () => {
   }
 });
 
-genBtn.addEventListener("click", async () => {
+genBtn.addEventListener("click", () => {
   const prompt = document.getElementById("prompt").value.trim();
   const style = document.getElementById("style").value;
   const totalSec = parseInt(durationEl.value, 10) || 10;
@@ -134,43 +143,44 @@ genBtn.addEventListener("click", async () => {
     return;
   }
 
+  if (typeof MediaRecorder === "undefined") {
+    statusEl.textContent = "Video recording is not supported in this browser.";
+    return;
+  }
+
   genBtn.disabled = true;
   videoWrap.style.display = "none";
+  statusEl.textContent = "Starting video renderer...";
 
   const canvas = document.createElement("canvas");
-  canvas.width = 720;
-  canvas.height = 406;
+  canvas.width = 640;
+  canvas.height = 360;
   const ctx = canvas.getContext("2d");
 
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const audioCtx = new AudioCtx();
-  const dest = audioCtx.createMediaStreamDestination();
-  const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
-  let noteIdx = 0;
+  const videoStream = canvas.captureStream ? canvas.captureStream(20) : null;
+  if (!videoStream) {
+    statusEl.textContent = "Canvas stream not supported on this device.";
+    genBtn.disabled = false;
+    return;
+  }
 
-  const beatTimer = setInterval(() => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = notes[noteIdx % notes.length];
-    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
-    osc.connect(gain);
-    gain.connect(dest);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.36);
-    noteIdx++;
-  }, 400);
-
-  const videoStream = canvas.captureStream(24);
-  const combined = new MediaStream([
-    ...videoStream.getVideoTracks(),
-    ...dest.stream.getAudioTracks()
-  ]);
-
+  const mimeType = pickMimeType();
   const chunks = [];
-  const recorder = new MediaRecorder(combined);
-  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  let recorder;
+
+  try {
+    recorder = mimeType
+      ? new MediaRecorder(videoStream, { mimeType })
+      : new MediaRecorder(videoStream);
+  } catch (err) {
+    statusEl.textContent = "Recorder error: " + err.message;
+    genBtn.disabled = false;
+    return;
+  }
+
+  recorder.ondataavailable = e => {
+    if (e.data && e.data.size > 0) chunks.push(e.data);
+  };
 
   const animals = ["🦁", "🐘", "🐒", "🦒", "🦓", "🐯"];
   const palettes = [
@@ -195,61 +205,51 @@ genBtn.addEventListener("click", async () => {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    for (let i = 0; i < 12; i++) {
-      ctx.fillStyle = "rgba(255,255,255,0.12)";
-      const x = ((i * 97 + t * 45) % canvas.width);
-      const y = 60 + Math.sin(t * 2 + i) * 35;
-      ctx.beginPath();
-      ctx.arc(x, y, 8 + (i % 4) * 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
     ctx.fillStyle = "rgba(0,0,0,0.28)";
-    ctx.fillRect(0, 310, canvas.width, 96);
+    ctx.fillRect(0, 275, canvas.width, 85);
 
-    ctx.font = "64px sans-serif";
+    ctx.font = "54px sans-serif";
     ctx.textAlign = "center";
     animals.forEach((emo, idx) => {
-      const x = 110 + idx * 100;
-      const bounce = Math.abs(Math.sin(t * 6 + idx)) * 34;
-      ctx.fillText(emo, x, 285 - bounce);
+      const x = 95 + idx * 90;
+      const bounce = Math.abs(Math.sin(t * 6 + idx)) * 28;
+      ctx.fillText(emo, x, 250 - bounce);
     });
 
     ctx.fillStyle = accent;
-    ctx.font = "bold 20px Arial";
-    ctx.fillText(`TOONTAGRAM AI • ${style.toUpperCase()}`, canvas.width / 2, 38);
+    ctx.font = "bold 18px Arial";
+    ctx.fillText(`TOONTAGRAM AI • ${style.toUpperCase()}`, canvas.width / 2, 34);
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 18px Arial";
-    const shortTitle = prompt.length > 52 ? prompt.slice(0, 52) + "..." : prompt;
-    ctx.fillText(shortTitle, canvas.width / 2, 355);
+    ctx.font = "bold 16px Arial";
+    const shortTitle = prompt.length > 48 ? prompt.slice(0, 48) + "..." : prompt;
+    ctx.fillText(shortTitle, canvas.width / 2, 312);
 
     ctx.fillStyle = "#cbd5e1";
-    ctx.font = "14px Arial";
-    ctx.fillText(`Scene ${sceneIdx + 1} • ${Math.min(totalSec, Math.ceil(t))}s / ${totalSec}s`, canvas.width / 2, 382);
+    ctx.font = "13px Arial";
+    ctx.fillText(`Scene ${sceneIdx + 1} • ${Math.min(totalSec, Math.ceil(t))}s / ${totalSec}s`, canvas.width / 2, 338);
 
     statusEl.textContent = `Rendering video... ${Math.min(100, Math.round((elapsed / durationMs) * 100))}%`;
 
     if (elapsed < durationMs) {
       requestAnimationFrame(drawFrame);
     } else {
-      clearInterval(beatTimer);
       recorder.stop();
     }
   }
 
   recorder.onstop = () => {
-    audioCtx.close();
-    const blob = new Blob(chunks, { type: "video/webm" });
+    const finalType = mimeType || "video/webm";
+    const blob = new Blob(chunks, { type: finalType });
     const url = URL.createObjectURL(blob);
     player.src = url;
     downloadLink.href = url;
     videoWrap.style.display = "block";
-    statusEl.textContent = `Video ready (${totalSec}s)! Play or download below.`;
+    statusEl.textContent = `Video ready (${totalSec}s)! Tap play or download below.`;
     genBtn.disabled = false;
   };
 
-  recorder.start();
+  recorder.start(250);
   requestAnimationFrame(drawFrame);
 });
 </script>
