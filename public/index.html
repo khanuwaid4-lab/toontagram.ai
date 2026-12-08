@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Toontagram AI - Smart Video Studio</title>
+<title>Toontagram AI - Dance & Video Studio</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;color:#fff;background:#090b18}
@@ -23,14 +23,11 @@ h1 span{color:#a78bfa}
 .dp-btn{padding:10px 14px;border-radius:9px;background:#7c3aed;color:#fff;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap}
 label{display:block;margin:15px 0 8px;font-weight:bold}
 textarea,select,input[type="file"]{width:100%;padding:13px;border-radius:10px;border:1px solid #414563;background:#0d1020;color:white;font-size:15px}
-textarea{min-height:100px;resize:vertical}
+textarea{min-height:96px;resize:vertical}
 button.primary{width:100%;margin-top:22px;padding:16px;border:0;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b);color:white;font-size:17px;font-weight:bold;cursor:pointer}
 button.primary:disabled{opacity:0.6;cursor:not-allowed}
 .status-box{margin-top:16px;padding:14px;border-radius:12px;background:#0d1020;border:1px solid #333653;font-size:16px;font-weight:bold;color:#fde047;text-align:center}
 .sub-status{font-size:12px;color:#9ca3af;margin-top:6px;text-align:center;word-break:break-word}
-.director-box{margin-top:14px;display:none;background:#0d1020;border:1px solid #333653;border-radius:12px;padding:12px}
-.director-title{font-size:13px;font-weight:bold;color:#a78bfa;margin-bottom:8px}
-.scene-pill{font-size:12px;color:#d1d5db;background:#15182b;border:1px solid #2b3052;border-radius:8px;padding:8px 10px;margin-bottom:6px;line-height:1.4}
 .video-wrap{margin-top:16px;display:none;background:#0d1020;border:1px solid #333653;border-radius:12px;padding:14px}
 video,canvas.stage{width:100%;border-radius:10px;background:#000;display:block}
 .dl-btn{display:inline-block;width:100%;text-align:center;margin-top:12px;padding:14px;border-radius:10px;background:#10b981;color:#062016;font-weight:bold;text-decoration:none}
@@ -51,12 +48,12 @@ footer{text-align:center;padding:28px;color:#999db5;font-size:13px}
 </header>
 
 <section class="hero">
- <h1>Smart <span>3D AI Studio</span></h1>
- <p>Koi bhi 3D animal, jungle, location ya image do — smart scenes aur song ke saath video tayar.</p>
+ <h1>3D <span>Dance Studio</span></h1>
+ <p>Characters dance aur move karenge — sirf image zoom nahi.</p>
 </section>
 
 <section class="panel" id="studio">
- <h2>🎬 Smart AI Video Director</h2>
+ <h2>🎬 Animated Character Studio</h2>
 
  <div class="dp-bar">
   <div class="dp-info">
@@ -70,18 +67,15 @@ footer{text-align:center;padding:28px;color:#999db5;font-size:13px}
   <input type="file" id="dpInput" accept="image/*" style="display:none">
  </div>
 
- <label for="prompt">Your Video Idea (Any Animal, Jungle, Space, Ocean, Dance, Story)</label>
- <textarea id="prompt" maxlength="2000" placeholder="Example: 3D baby lion, elephant, panda and bunny dancing in a colorful sunny jungle with happy music..."></textarea>
+ <label for="prompt">Your Video Idea</label>
+ <textarea id="prompt" maxlength="2000" placeholder="Example: Cute 3D baby lion, panda, bunny and robot dancing in sunny jungle..."></textarea>
 
- <label for="refImage">Reference Image (Optional)</label>
- <input type="file" id="refImage" accept="image/*">
-
- <label for="style">Visual Style</label>
+ <label for="style">Animation Style</label>
  <select id="style">
-  <option value="3D Pixar Cartoon">3D Pixar Cartoon</option>
-  <option value="Kids 3D Animation">Kids 3D Animation</option>
-  <option value="Vibrant Anime">Vibrant Anime</option>
-  <option value="Magical Fantasy 3D">Magical Fantasy 3D</option>
+  <option value="3D Cartoon">3D Cartoon</option>
+  <option value="Kids Dance">Kids Dance</option>
+  <option value="Fantasy Stage">Fantasy Stage</option>
+  <option value="Space Party">Space Party</option>
  </select>
 
  <label for="duration">Video Duration</label>
@@ -94,13 +88,8 @@ footer{text-align:center;padding:28px;color:#999db5;font-size:13px}
 
  <button type="button" class="primary" id="generate">✨ Generate Video</button>
 
- <div class="status-box" id="mainStatus">Prompt likho ya image chuno, phir Generate Video dabao.</div>
- <div class="sub-status" id="subStatus">Smart Prompt Director Ready</div>
-
- <div class="director-box" id="directorBox">
-  <div class="director-title">🎥 Smart Scene Plan</div>
-  <div id="sceneList"></div>
- </div>
+ <div class="status-box" id="mainStatus">Prompt likho aur Generate Video dabao.</div>
+ <div class="sub-status" id="subStatus">Ready</div>
 
  <div class="video-wrap" id="videoWrap">
   <video id="player" controls playsinline style="display:none"></video>
@@ -109,21 +98,18 @@ footer{text-align:center;padding:28px;color:#999db5;font-size:13px}
  </div>
 </section>
 
-<footer>TOONTAGRAM AI • Smart Creative Studio</footer>
+<footer>TOONTAGRAM AI © 2026</footer>
 
 <script>
 const dpInput = document.getElementById("dpInput");
 const headerDp = document.getElementById("headerDp");
 const studioDp = document.getElementById("studioDp");
 const promptEl = document.getElementById("prompt");
-const refImageEl = document.getElementById("refImage");
 const styleEl = document.getElementById("style");
 const durationEl = document.getElementById("duration");
 const genBtn = document.getElementById("generate");
 const mainStatus = document.getElementById("mainStatus");
 const subStatus = document.getElementById("subStatus");
-const directorBox = document.getElementById("directorBox");
-const sceneList = document.getElementById("sceneList");
 const videoWrap = document.getElementById("videoWrap");
 const player = document.getElementById("player");
 const stageCanvas = document.getElementById("stageCanvas");
@@ -166,107 +152,273 @@ function pickMimeType() {
   return "";
 }
 
-function loadFileAsImage(file) {
-  return new Promise((resolve) => {
-    if (!file) return resolve(null);
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = reader.result;
+function shadeSphere(ctx, x, y, r, hi, mid, lo) {
+  const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.08, x, y, r);
+  g.addColorStop(0, hi);
+  g.addColorStop(0.55, mid);
+  g.addColorStop(1, lo);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function getTheme(text, style) {
+  const q = (text + " " + style).toLowerCase();
+  if (q.includes("space") || q.includes("moon") || q.includes("star")) return "space";
+  if (q.includes("ocean") || q.includes("sea") || q.includes("water")) return "ocean";
+  if (q.includes("snow") || q.includes("ice") || q.includes("winter")) return "snow";
+  return "jungle";
+}
+
+function buildDancers(text, seed) {
+  const q = text.toLowerCase();
+  const all = ["lion", "panda", "bunny", "robot", "dragon"];
+  const picked = [];
+  if (q.includes("lion") || q.includes("sher")) picked.push("lion");
+  if (q.includes("panda")) picked.push("panda");
+  if (q.includes("bunny") || q.includes("rabbit")) picked.push("bunny");
+  if (q.includes("robot") || q.includes("bot")) picked.push("robot");
+  if (q.includes("dragon")) picked.push("dragon");
+
+  const cast = picked.length > 0
+    ? [...picked, ...all.filter(k => !picked.includes(k))].slice(0, 4)
+    : [0, 1, 2, 3].map(i => all[(seed + i) % all.length]);
+
+  const palettes = [
+    { hi: "#fef08a", mid: "#f59e0b", lo: "#9a3412", outfit: "#ef4444" },
+    { hi: "#ffffff", mid: "#cbd5e1", lo: "#1e293b", outfit: "#3b82f6" },
+    { hi: "#fbcfe8", mid: "#f472b6", lo: "#9d174d", outfit: "#10b981" },
+    { hi: "#bae6fd", mid: "#38bdf8", lo: "#0369a1", outfit: "#8b5cf6" },
+    { hi: "#bbf7d0", mid: "#22c55e", lo: "#14532d", outfit: "#f97316" }
+  ];
+
+  return cast.map((kind, i) => {
+    const p = palettes[(seed + i) % palettes.length];
+    return {
+      kind,
+      baseX: 120 + i * 133,
+      hi: p.hi,
+      mid: p.mid,
+      lo: p.lo,
+      outfit: p.outfit
     };
-    reader.onerror = () => resolve(null);
-    reader.readAsDataURL(file);
   });
 }
 
-function buildSmartPrompts(rawIdea, style) {
-  const q = rawIdea.toLowerCase();
-  let envBoost = "lush colorful jungle with glowing flowers, sunbeams, waterfalls";
-  if (q.includes("space") || q.includes("moon") || q.includes("star") || q.includes("planet")) {
-    envBoost = "colorful cosmic space planet, glowing stars, nebula sky";
-  } else if (q.includes("ocean") || q.includes("sea") || q.includes("water") || q.includes("fish")) {
-    envBoost = "vibrant underwater coral reef kingdom, sunlit bubbles, colorful sea plants";
-  } else if (q.includes("snow") || q.includes("ice") || q.includes("winter")) {
-    envBoost = "sparkling snowy winter wonderland, crystal ice hills, aurora lights";
-  } else if (q.includes("castle") || q.includes("palace") || q.includes("village")) {
-    envBoost = "bright magical kingdom courtyard, colorful banners, festive lanterns";
+function drawAnimatedBackground(ctx, w, h, theme, t) {
+  if (theme === "space") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#05081e");
+    g.addColorStop(0.6, "#2e1065");
+    g.addColorStop(1, "#1e1b4b");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 24; i++) {
+      const sx = (i * 59 + Math.sin(t + i) * 6) % w;
+      const sy = (i * 37) % 240;
+      const rad = 1.5 + Math.abs(Math.sin(t * 3 + i)) * 2;
+      ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#31105f";
+    ctx.fillRect(0, 265, w, 95);
+  } else if (theme === "ocean") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#0284c7");
+    g.addColorStop(0.65, "#0d9488");
+    g.addColorStop(1, "#115e59");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 12; i++) {
+      const bx = (i * 58 + 20) % w;
+      const by = 260 - ((t * 45 + i * 28) % 230);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bx, by, 5 + (i % 4), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#134e4a";
+    ctx.fillRect(0, 265, w, 95);
+  } else if (theme === "snow") {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#1d4ed8");
+    g.addColorStop(0.6, "#7dd3fc");
+    g.addColorStop(1, "#e0f2fe");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 22; i++) {
+      const fx = (i * 43 + Math.sin(t * 2 + i) * 10) % w;
+      const fy = (t * 50 + i * 24) % 270;
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath();
+      ctx.arc(fx, fy, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(0, 265, w, 95);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#047857");
+    g.addColorStop(0.55, "#10b981");
+    g.addColorStop(1, "#064e3b");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // Swaying background palm/jungle bushes
+    const sway = Math.sin(t * 2.5) * 6;
+    ctx.fillStyle = "#15803d";
+    [70, 230, 410, 570].forEach((tx) => {
+      ctx.beginPath();
+      ctx.arc(tx + sway, 240, 38, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = "#14532d";
+    ctx.fillRect(0, 265, w, 95);
   }
 
-  return [
-    {
-      label: "Scene 1 — Wide Intro",
-      prompt: `${rawIdea}, ${style}, wide establishing shot in ${envBoost}, adorable expressive 3D characters smiling, ultra vibrant colors, Pixar lighting, 4k`
-    },
-    {
-      label: "Scene 2 — Dance & Action",
-      prompt: `${rawIdea}, ${style}, joyful dancing and playful action in ${envBoost}, dynamic camera angle, vivid rainbow highlights, high detail 3D render`
-    },
-    {
-      label: "Scene 3 — Grand Finale",
-      prompt: `${rawIdea}, ${style}, happy group celebration in ${envBoost}, warm golden sparkles, cinematic 3D animation frame, rich textures`
-    }
-  ];
-}
-
-function fetchSceneImage(scenePrompt, seed) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    const timeout = setTimeout(() => resolve(null), 11000);
-    img.onload = () => {
-      clearTimeout(timeout);
-      resolve(img);
-    };
-    img.onerror = () => {
-      clearTimeout(timeout);
-      resolve(null);
-    };
-    const encoded = encodeURIComponent(scenePrompt);
-    img.src = `https://image.pollinations.ai/prompt/${encoded}?width=640&height=360&nologo=true&seed=${seed}`;
-  });
-}
-
-function drawFallbackStage(ctx, w, h, t, rawIdea, sceneIdx) {
-  const palettes = [
-    ["#065f46", "#10b981", "#fbbf24"],
-    ["#31105f", "#ec4899", "#38bdf8"],
-    ["#1e3a8a", "#06b6d4", "#a78bfa"]
-  ];
-  const pal = palettes[sceneIdx % palettes.length];
-  const g = ctx.createLinearGradient(0, 0, w, h);
-  g.addColorStop(0, pal[0]);
-  g.addColorStop(0.55, pal[1]);
-  g.addColorStop(1, pal[2]);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-
-  // Clean rhythmic stage spheres (fallback visual)
-  const cols = ["#fde047", "#f472b6", "#38bdf8", "#4ade80"];
-  for (let i = 0; i < 4; i++) {
-    const cx = 125 + i * 130;
-    const bounce = Math.abs(Math.sin(t * 5 + i * 0.9)) * 18;
-    const cy = 225 - bounce;
-    const rg = ctx.createRadialGradient(cx - 10, cy - 12, 4, cx, cy, 34);
-    rg.addColorStop(0, "#ffffff");
-    rg.addColorStop(0.5, cols[i]);
-    rg.addColorStop(1, "#1e1b4b");
-    ctx.fillStyle = rg;
+  // Dancing light beams
+  for (let i = 0; i < 3; i++) {
+    const lx = 160 + i * 160 + Math.sin(t * 2 + i) * 20;
+    ctx.fillStyle = "rgba(255,255,255,0.1)";
     ctx.beginPath();
-    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.moveTo(lx, 0);
+    ctx.lineTo(lx - 45, 265);
+    ctx.lineTo(lx + 45, 265);
+    ctx.closePath();
     ctx.fill();
+  }
+}
 
+function drawDancingCharacter(ctx, d, idx, t) {
+  // Real dance motion: vertical jump, side step, body twist, arm wave, leg kick
+  const beat = Math.abs(Math.sin(t * 6.5 + idx * 1.1));
+  const jumpY = beat * 20;
+  const sideStepX = Math.sin(t * 3.6 + idx * 1.2) * 16;
+  const tilt = Math.sin(t * 6.5 + idx * 1.1) * 0.14;
+  const x = d.baseX + sideStepX;
+  const groundY = 268;
+
+  // Shadow shrinks as character jumps higher
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(x, groundY + 8, 32 - beat * 8, 8 - beat * 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(x, groundY - jumpY);
+  ctx.rotate(tilt);
+
+  // Dancing legs (alternating kick)
+  const leftKick = Math.sin(t * 6.5 + idx) * 10;
+  const rightKick = -Math.sin(t * 6.5 + idx) * 10;
+  ctx.strokeStyle = d.lo;
+  ctx.lineWidth = 9;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-10, 14);
+  ctx.lineTo(-14 + leftKick, 34);
+  ctx.moveTo(10, 14);
+  ctx.lineTo(14 + rightKick, 34);
+  ctx.stroke();
+
+  // Dancing arms (waving up and down to the beat)
+  const leftArmY = -24 + Math.cos(t * 7.5 + idx) * 14;
+  const rightArmY = -24 - Math.cos(t * 7.5 + idx) * 14;
+  ctx.strokeStyle = d.outfit;
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(-19, -4);
+  ctx.lineTo(-36, leftArmY);
+  ctx.moveTo(19, -4);
+  ctx.lineTo(36, rightArmY);
+  ctx.stroke();
+
+  // Body
+  ctx.save();
+  ctx.translate(0, 3);
+  ctx.scale(1.04, 1.1);
+  shadeSphere(ctx, 0, 0, 21, "#ffffff", d.outfit, d.lo);
+  ctx.restore();
+
+  const headY = -33;
+
+  // Character features
+  if (d.kind === "lion") {
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      ctx.fillStyle = "#c2410c";
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 25, headY + Math.sin(a) * 25, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (d.kind === "bunny") {
+    const earWiggle = Math.sin(t * 8 + idx) * 0.25;
+    ctx.save();
+    ctx.rotate(earWiggle);
+    ctx.fillStyle = d.mid;
+    ctx.beginPath();
+    ctx.ellipse(-9, headY - 30, 6, 18, -0.1, 0, Math.PI * 2);
+    ctx.ellipse(9, headY - 30, 6, 18, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else if (d.kind === "robot") {
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, headY - 21);
+    ctx.lineTo(0, headY - 34);
+    ctx.stroke();
+    ctx.fillStyle = "#f43f5e";
+    ctx.beginPath();
+    ctx.arc(0, headY - 36, 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (d.kind === "dragon") {
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath();
+    ctx.moveTo(-10, headY - 19);
+    ctx.lineTo(-4, headY - 33);
+    ctx.lineTo(2, headY - 19);
+    ctx.moveTo(4, headY - 19);
+    ctx.lineTo(10, headY - 33);
+    ctx.lineTo(16, headY - 19);
+    ctx.fill();
+  } else {
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.arc(cx - 10, cy - 4, 4, 0, Math.PI * 2);
-    ctx.arc(cx + 10, cy - 4, 4, 0, Math.PI * 2);
+    ctx.arc(-17, headY - 16, 8, 0, Math.PI * 2);
+    ctx.arc(17, headY - 16, 8, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  // Head
+  shadeSphere(ctx, 0, headY, 21, d.hi, d.mid, d.lo);
+
+  // Happy eyes & smile
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(-7.5, headY - 2, 3.2, 0, Math.PI * 2);
+  ctx.arc(7.5, headY - 2, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(0, headY + 5, 6.5, 0.1 * Math.PI, 0.9 * Math.PI);
+  ctx.stroke();
+
+  ctx.restore();
 }
 
-function startBeatMusic(audioCtx, dest) {
-  const melody = [523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 783.99];
+function startDanceMusic(audioCtx, dest) {
+  const notes = [523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 783.99];
   const bass = [130.81, 164.81, 196.0, 174.61];
   let step = 0;
 
@@ -277,46 +429,28 @@ function startBeatMusic(audioCtx, dest) {
     const lead = audioCtx.createOscillator();
     const leadGain = audioCtx.createGain();
     lead.type = "triangle";
-    lead.frequency.setValueAtTime(melody[step % melody.length], now);
+    lead.frequency.setValueAtTime(notes[step % notes.length], now);
     leadGain.gain.setValueAtTime(0.001, now);
     leadGain.gain.linearRampToValueAtTime(0.11, now + 0.03);
-    leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.33);
+    leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
     lead.connect(leadGain);
     leadGain.connect(dest);
     lead.start(now);
-    lead.stop(now + 0.34);
-
-    if (step % 2 === 0) {
-      const voice = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const voiceGain = audioCtx.createGain();
-      voice.type = "sawtooth";
-      voice.frequency.setValueAtTime(melody[step % melody.length] * 0.5, now);
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(780, now);
-      voiceGain.gain.setValueAtTime(0.001, now);
-      voiceGain.gain.linearRampToValueAtTime(0.055, now + 0.05);
-      voiceGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-      voice.connect(filter);
-      filter.connect(voiceGain);
-      voiceGain.connect(dest);
-      voice.start(now);
-      voice.stop(now + 0.5);
-    }
+    lead.stop(now + 0.33);
 
     const bOsc = audioCtx.createOscillator();
     const bGain = audioCtx.createGain();
     bOsc.type = "sine";
     bOsc.frequency.setValueAtTime(bass[Math.floor(step / 2) % bass.length], now);
-    bGain.gain.setValueAtTime(0.13, now);
-    bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    bGain.gain.setValueAtTime(0.14, now);
+    bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
     bOsc.connect(bGain);
     bGain.connect(dest);
     bOsc.start(now);
-    bOsc.stop(now + 0.31);
+    bOsc.stop(now + 0.29);
 
     step++;
-  }, 350);
+  }, 340);
 
   return () => {
     clearInterval(timer);
@@ -324,24 +458,14 @@ function startBeatMusic(audioCtx, dest) {
   };
 }
 
-genBtn.addEventListener("click", async () => {
+genBtn.addEventListener("click", () => {
   const rawPrompt = promptEl.value.trim();
-  const file = refImageEl.files && refImageEl.files[0] ? refImageEl.files[0] : null;
   const style = styleEl.value;
   const totalSec = parseInt(durationEl.value, 10) || 10;
-
-  if (!rawPrompt && !file) {
-    mainStatus.textContent = "Pehle koi prompt likho ya image chuno.";
-    return;
-  }
-
-  const baseIdea = rawPrompt || "3D colorful baby animals dancing in a vibrant sunny jungle";
-  const smartPlan = buildSmartPrompts(baseIdea, style);
-
-  directorBox.style.display = "block";
-  sceneList.innerHTML = smartPlan
-    .map(s => `<div class="scene-pill"><strong>${s.label}:</strong> ${s.prompt}</div>`)
-    .join("");
+  const idea = rawPrompt || "3D characters dancing together on a colorful stage";
+  const seed = Math.floor(Math.random() * 90000) + 10000;
+  const theme = getTheme(idea, style);
+  const dancers = buildDancers(idea, seed);
 
   if (animTimer) {
     clearInterval(animTimer);
@@ -353,25 +477,14 @@ genBtn.addEventListener("click", async () => {
   player.style.display = "none";
   stageCanvas.style.display = "block";
   downloadLink.style.display = "none";
-  mainStatus.textContent = "Smart scenes generate ho rahe hain...";
-  subStatus.textContent = "3D visuals & music prepare ho rahe hain...";
-
-  const scenes = [];
-  const uploadedImg = await loadFileAsImage(file);
-  if (uploadedImg) scenes.push(uploadedImg);
-
-  const seed = Math.floor(Math.random() * 90000) + 10000;
-  for (let i = 0; i < smartPlan.length; i++) {
-    subStatus.textContent = `Generating ${smartPlan[i].label} (${i + 1}/3)...`;
-    const fetched = await fetchSceneImage(smartPlan[i].prompt, seed + i * 97);
-    if (fetched) scenes.push(fetched);
-  }
+  mainStatus.textContent = "Characters dance video ban rahi hai...";
+  subStatus.textContent = "Movement & music render ho rahe hain...";
 
   const ctx = stageCanvas.getContext("2d");
   const tracks = [];
 
   if (typeof stageCanvas.captureStream === "function") {
-    const vStream = stageCanvas.captureStream(16);
+    const vStream = stageCanvas.captureStream(18);
     tracks.push(...vStream.getVideoTracks());
   }
 
@@ -382,7 +495,7 @@ genBtn.addEventListener("click", async () => {
       const audioCtx = new AudioCtx();
       const dest = audioCtx.createMediaStreamDestination();
       tracks.push(...dest.stream.getAudioTracks());
-      stopAudio = startBeatMusic(audioCtx, dest);
+      stopAudio = startDanceMusic(audioCtx, dest);
     }
   } catch (e) {
     stopAudio = () => {};
@@ -423,7 +536,7 @@ genBtn.addEventListener("click", async () => {
         }
 
         mainStatus.textContent = "Video ready";
-        subStatus.textContent = `${totalSec}s video complete — play ya download karo.`;
+        subStatus.textContent = `${totalSec}s dance video complete — play ya download karo.`;
         genBtn.disabled = false;
       };
       recorder.start(250);
@@ -439,56 +552,6 @@ genBtn.addEventListener("click", async () => {
     const now = Date.now();
     const t = Math.max(0, (now - start) / 1000);
     const pct = Math.min(100, Math.round((t / totalSec) * 100));
-    const totalSlots = scenes.length > 0 ? scenes.length : 3;
-    const sliceSec = totalSec / totalSlots;
-    const idx = Math.min(totalSlots - 1, Math.floor(t / sliceSec));
 
-    if (scenes.length > 0) {
-      const img = scenes[idx];
-      const zoom = 1.03 + 0.04 * Math.sin(t * 2.0);
-      const bounceY = Math.sin(t * 5.0) * 4;
-      const panX = Math.cos(t * 1.5) * 6;
-
-      const dw = stageCanvas.width * zoom;
-      const dh = stageCanvas.height * zoom;
-      const ox = (stageCanvas.width - dw) / 2 + panX;
-      const oy = (stageCanvas.height - dh) / 2 + bounceY;
-
-      ctx.fillStyle = "#090b18";
-      ctx.fillRect(0, 0, stageCanvas.width, stageCanvas.height);
-      ctx.drawImage(img, ox, oy, dw, dh);
-    } else {
-      drawFallbackStage(ctx, stageCanvas.width, stageCanvas.height, t, baseIdea, idx);
-    }
-
-    const bar = ctx.createLinearGradient(0, 290, 0, 360);
-    bar.addColorStop(0, "rgba(9,11,24,0)");
-    bar.addColorStop(1, "rgba(9,11,24,0.88)");
-    ctx.fillStyle = bar;
-    ctx.fillRect(0, 290, stageCanvas.width, 70);
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 15px Arial";
-    const caption = baseIdea.length > 56 ? baseIdea.slice(0, 56) + "..." : baseIdea;
-    ctx.fillText(caption, stageCanvas.width / 2, 338);
-
-    mainStatus.textContent = `Creating your video... ${pct}%`;
-    subStatus.textContent = `Scene ${idx + 1}/${totalSlots} • ${Math.min(totalSec, Math.ceil(t))}s / ${totalSec}s`;
-
-    if (now >= endTime) {
-      clearInterval(animTimer);
-      animTimer = null;
-
-      if (recorder && recorder.state !== "inactive") {
-        try {
-          recorder.stop();
-        } catch (e) {
-          stopAudio();
-          downloadLink.href = stageCanvas.toDataURL("image/png");
-          downloadLink.download = "toontagram-scene.png";
-          downloadLink.textContent = "⬇️ Download Scene";
-          downloadLink.style.display = "inline-block";
-          mainStatus.textContent = "Video ready";
-          subStatus.textContent = "Download ke liye tayar hai.";
-    
+    drawAnimatedBackground(ctx, stageCanvas.width, stageCanvas.height, theme, t);
+    dancer
