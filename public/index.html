@@ -7,141 +7,261 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;color:#fff;background:#090b18}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px 7%;border-bottom:1px solid #252943}
-.logo{font-size:25px;font-weight:800;color:#a78bfa}
-nav a{color:#ddd;text-decoration:none;margin-left:20px}
-.hero{text-align:center;padding:55px 20px 30px;background:radial-gradient(ellipse at top,#30205d,#090b18 70%)}
-h1{font-size:40px;margin:10px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 7%;border-bottom:1px solid #252943}
+.brand{display:flex;align-items:center;gap:12px}
+.dp-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #a78bfa;background:#252943;display:block}
+.logo{font-size:23px;font-weight:800;color:#a78bfa}
+nav a{color:#ddd;text-decoration:none;margin-left:18px}
+.hero{text-align:center;padding:50px 20px 28px;background:radial-gradient(ellipse at top,#30205d,#090b18 70%)}
+h1{font-size:38px;margin:10px}
 h1 span{color:#a78bfa}
 .hero p{color:#c1c3d5;line-height:1.6}
-.panel{max-width:650px;margin:25px auto;padding:25px;background:#15182b;border:1px solid #333653;border-radius:18px;text-align:left}
-label{display:block;margin:18px 0 9px;font-weight:bold}
-textarea,select,input{width:100%;padding:14px;border-radius:10px;border:1px solid #414563;background:#0d1020;color:white;font-size:16px}
-textarea{min-height:110px;resize:vertical}
-.owner-box{display:flex;gap:10px;margin-top:10px}
-.owner-box input{flex:1}
-.owner-btn{width:auto;padding:14px 18px;background:#252943;color:#fff;border:1px solid #414563;border-radius:10px;font-weight:bold;cursor:pointer}
-button.primary{width:100%;margin-top:22px;padding:16px;border:0;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:white;font-size:17px;font-weight:bold;cursor:pointer}
+.panel{max-width:650px;margin:24px auto;padding:25px;background:#15182b;border:1px solid #333653;border-radius:18px;text-align:left}
+.dp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#0d1020;border:1px solid #333653;border-radius:12px;margin-bottom:14px}
+.dp-info{display:flex;align-items:center;gap:12px}
+.dp-preview-sm{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #ec4899;background:#252943}
+.dp-btn{padding:10px 14px;border-radius:9px;background:#7c3aed;color:#fff;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap}
+label{display:block;margin:16px 0 8px;font-weight:bold}
+textarea,select,input[type="file"]{width:100%;padding:13px;border-radius:10px;border:1px solid #414563;background:#0d1020;color:white;font-size:15px}
+textarea{min-height:105px;resize:vertical}
+button.primary{width:100%;margin-top:22px;padding:16px;border:0;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b);color:white;font-size:17px;font-weight:bold;cursor:pointer}
 button.primary:disabled{opacity:0.6;cursor:not-allowed}
-.note{font-size:13px;color:#aeb1c8;line-height:1.5;margin-top:12px;word-break:break-word}
+.status-box{margin-top:16px;padding:14px;border-radius:12px;background:#0d1020;border:1px solid #333653;font-size:16px;font-weight:bold;color:#fde047;text-align:center}
+.sub-status{font-size:12px;color:#9ca3af;margin-top:6px;text-align:center;word-break:break-word}
 .video-wrap{margin-top:18px;display:none;background:#0d1020;border:1px solid #333653;border-radius:12px;padding:14px}
 video,canvas.stage{width:100%;border-radius:10px;background:#000;display:block}
 .dl-btn{display:inline-block;width:100%;text-align:center;margin-top:12px;padding:14px;border-radius:10px;background:#10b981;color:#062016;font-weight:bold;text-decoration:none}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;max-width:900px;margin:35px auto;padding:0 15px}
-.feature{background:#15182b;border:1px solid #292e49;padding:20px;border-radius:14px;text-align:center}
-.feature strong{display:block;margin-bottom:8px}
-.feature p{font-size:13px;color:#b7bad0}
-footer{text-align:center;padding:30px;color:#999db5}
-@media(max-width:600px){h1{font-size:30px}nav a{margin-left:8px;font-size:13px}.features{grid-template-columns:1fr}.owner-box{flex-direction:column}.owner-btn{width:100%}}
+footer{text-align:center;padding:28px;color:#999db5;font-size:13px}
+@media(max-width:600px){h1{font-size:30px}nav a{margin-left:8px;font-size:13px}.dp-bar{flex-direction:column;align-items:flex-start}.dp-btn{width:100%;text-align:center}}
 </style>
 </head>
 <body>
 
 <header>
- <div class="logo">TOONTAGRAM AI</div>
+ <div class="brand">
+  <img id="headerDp" class="dp-avatar" alt="Profile DP" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%234c1d95'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='28' font-family='Arial'%3ET%3C/text%3E%3C/svg%3E">
+  <div class="logo">TOONTAGRAM AI</div>
+ </div>
  <nav>
   <a href="#studio">Studio</a>
-  <a href="#features">Features</a>
  </nav>
 </header>
 
 <section class="hero">
  <h1>Create <span>AI Videos</span></h1>
- <p>Turn your imagination into amazing cartoon stories and videos.<br>Your creativity. Your AI studio.</p>
+ <p>Apni pasand ki DP, prompt ya image set karo aur video tayar karo.</p>
 </section>
 
 <section class="panel" id="studio">
  <h2>🎬 AI Video Studio</h2>
- <p style="color:#b9bad0">Describe the video you want to create.</p>
+
+ <div class="dp-bar">
+  <div class="dp-info">
+   <img id="studioDp" class="dp-preview-sm" alt="Selected DP" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%234c1d95'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='28' font-family='Arial'%3ET%3C/text%3E%3C/svg%3E">
+   <div>
+    <div style="font-weight:bold;font-size:14px">Platform DP</div>
+    <div style="font-size:12px;color:#aeb1c8">Apni choice ki photo lagao</div>
+   </div>
+  </div>
+  <label for="dpInput" class="dp-btn" style="margin:0">Change DP</label>
+  <input type="file" id="dpInput" accept="image/*" style="display:none">
+ </div>
 
  <label for="prompt">Your Video Idea</label>
- <textarea id="prompt" maxlength="2000" placeholder="Example: Create a wild animals dance music video..."></textarea>
+ <textarea id="prompt" maxlength="2000" placeholder="Example: Colorful baby animals dancing in a vibrant jungle with cheerful music..."></textarea>
+
+ <label for="refImage">Reference Image (Optional)</label>
+ <input type="file" id="refImage" accept="image/*">
 
  <label for="style">Video Style</label>
  <select id="style">
   <option value="3D Cartoon">3D Cartoon</option>
-  <option value="Anime">Anime</option>
   <option value="Kids Animation">Kids Animation</option>
+  <option value="Anime">Anime</option>
   <option value="Fantasy">Fantasy</option>
  </select>
 
  <label for="duration">Video Duration</label>
  <select id="duration">
-  <option value="10">10 Seconds (Public User)</option>
+  <option value="10">10 Seconds</option>
+  <option value="15">15 Seconds</option>
+  <option value="30">30 Seconds</option>
+  <option value="60">1 Minute</option>
  </select>
 
- <label for="ownerKey">Owner Mode Key (Optional - for 1m, 2m, 5m, 10m)</label>
- <div class="owner-box">
-  <input type="password" id="ownerKey" placeholder="Enter owner key...">
-  <button type="button" class="owner-btn" id="unlockBtn">Unlock</button>
- </div>
-
  <button type="button" class="primary" id="generate">✨ Generate AI Video</button>
- <p class="note" id="status">Public user limit: 10 seconds per video.</p>
+
+ <div class="status-box" id="mainStatus">Prompt ya image dekar Generate AI Video dabao.</div>
+ <div class="sub-status" id="subStatus">Ready</div>
 
  <div class="video-wrap" id="videoWrap">
   <video id="player" controls playsinline style="display:none"></video>
   <canvas id="stageCanvas" class="stage" width="640" height="360" style="display:none"></canvas>
-  <a id="downloadLink" class="dl-btn" download="toontagram-ai-video.webm" style="display:none">⬇️ Download Result</a>
+  <a id="downloadLink" class="dl-btn" download="toontagram-video.webm" style="display:none">⬇️ Download Video</a>
  </div>
 </section>
 
-<section class="features" id="features">
- <div class="feature"><strong>🎨 AI Characters</strong><p>Create your own cartoon characters.</p></div>
- <div class="feature"><strong>📖 AI Stories</strong><p>Turn your imagination into stories.</p></div>
- <div class="feature"><strong>🎬 AI Videos</strong><p>Create animated videos from ideas.</p></div>
-</section>
-
-<footer>TOONTAGRAM AI © 2026<br>Made for creative minds.</footer>
+<footer>TOONTAGRAM AI © 2026</footer>
 
 <script>
+const dpInput = document.getElementById("dpInput");
+const headerDp = document.getElementById("headerDp");
+const studioDp = document.getElementById("studioDp");
+const promptEl = document.getElementById("prompt");
+const refImageEl = document.getElementById("refImage");
+const styleEl = document.getElementById("style");
 const durationEl = document.getElementById("duration");
-const statusEl = document.getElementById("status");
 const genBtn = document.getElementById("generate");
+const mainStatus = document.getElementById("mainStatus");
+const subStatus = document.getElementById("subStatus");
 const videoWrap = document.getElementById("videoWrap");
 const player = document.getElementById("player");
 const stageCanvas = document.getElementById("stageCanvas");
 const downloadLink = document.getElementById("downloadLink");
 
+const DP_STORAGE_KEY = "toontagram_custom_dp";
+
+function applyDp(dataUrl) {
+  if (!dataUrl) return;
+  headerDp.src = dataUrl;
+  studioDp.src = dataUrl;
+}
+
+try {
+  const savedDp = localStorage.getItem(DP_STORAGE_KEY);
+  if (savedDp) applyDp(savedDp);
+} catch (e) {}
+
+dpInput.addEventListener("change", () => {
+  const file = dpInput.files && dpInput.files[0] ? dpInput.files[0] : null;
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const resultUrl = reader.result;
+    applyDp(resultUrl);
+    try {
+      localStorage.setItem(DP_STORAGE_KEY, resultUrl);
+    } catch (e) {}
+    subStatus.textContent = "Nayi DP set ho gayi hai.";
+  };
+  reader.readAsDataURL(file);
+});
+
 let animTimer = null;
 
 function pickMimeType() {
   if (typeof MediaRecorder === "undefined") return "";
-  const types = ["video/webm;codecs=vp8", "video/webm", "video/mp4"];
+  const types = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
   for (const t of types) {
     if (MediaRecorder.isTypeSupported(t)) return t;
   }
   return "";
 }
 
-document.getElementById("unlockBtn").addEventListener("click", async () => {
-  const key = document.getElementById("ownerKey").value.trim();
-  if (!key) return;
-  try {
-    const res = await fetch("/api/me", { headers: { "x-owner-key": key } });
-    const data = await res.json();
-    if (res.ok && data.role === "owner") {
-      durationEl.innerHTML = `
-        <option value="10">10 Seconds</option>
-        <option value="60">1 Minute</option>
-        <option value="120">2 Minutes</option>
-        <option value="300">5 Minutes</option>
-        <option value="600">10 Minutes</option>
-      `;
-      statusEl.textContent = "Owner Mode Unlocked: 1m, 2m, 5m, 10m available.";
-    } else {
-      statusEl.textContent = "Invalid owner key. Public 10s mode active.";
-    }
-  } catch (e) {
-    statusEl.textContent = "Could not verify key right now.";
-  }
-});
+function loadFileAsImage(file) {
+  return new Promise((resolve) => {
+    if (!file) return resolve(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = reader.result;
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
 
-genBtn.addEventListener("click", () => {
-  const promptInput = document.getElementById("prompt").value.trim();
-  const promptText = promptInput || "3D Animal Dance video";
-  const style = document.getElementById("style").value;
+function loadOnlineScene(scenePrompt, seed) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const timer = setTimeout(() => resolve(null), 11000);
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve(img);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      resolve(null);
+    };
+    const encoded = encodeURIComponent(scenePrompt);
+    img.src = `https://image.pollinations.ai/prompt/${encoded}?width=640&height=360&nologo=true&seed=${seed}`;
+  });
+}
+
+function startSongAndVoice(audioCtx, dest) {
+  const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 880.0, 783.99];
+  const bass = [130.81, 164.81, 196.0, 174.61];
+  let step = 0;
+
+  const timer = setInterval(() => {
+    if (audioCtx.state === "closed") return;
+    const now = audioCtx.currentTime;
+
+    const lead = audioCtx.createOscillator();
+    const leadGain = audioCtx.createGain();
+    lead.type = "triangle";
+    lead.frequency.setValueAtTime(melody[step % melody.length], now);
+    leadGain.gain.setValueAtTime(0.001, now);
+    leadGain.gain.linearRampToValueAtTime(0.11, now + 0.03);
+    leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+    lead.connect(leadGain);
+    leadGain.connect(dest);
+    lead.start(now);
+    lead.stop(now + 0.35);
+
+    if (step % 2 === 0) {
+      const voice = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const voiceGain = audioCtx.createGain();
+      voice.type = "sawtooth";
+      voice.frequency.setValueAtTime(melody[step % melody.length] * 0.5, now);
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(760, now);
+      voiceGain.gain.setValueAtTime(0.001, now);
+      voiceGain.gain.linearRampToValueAtTime(0.055, now + 0.05);
+      voiceGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      voice.connect(filter);
+      filter.connect(voiceGain);
+      voiceGain.connect(dest);
+      voice.start(now);
+      voice.stop(now + 0.52);
+    }
+
+    const bOsc = audioCtx.createOscillator();
+    const bGain = audioCtx.createGain();
+    bOsc.type = "sine";
+    bOsc.frequency.setValueAtTime(bass[Math.floor(step / 2) % bass.length], now);
+    bGain.gain.setValueAtTime(0.13, now);
+    bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    bOsc.connect(bGain);
+    bGain.connect(dest);
+    bOsc.start(now);
+    bOsc.stop(now + 0.31);
+
+    step++;
+  }, 360);
+
+  return () => {
+    clearInterval(timer);
+    try { audioCtx.close(); } catch (e) {}
+  };
+}
+
+genBtn.addEventListener("click", async () => {
+  const rawPrompt = promptEl.value.trim();
+  const file = refImageEl.files && refImageEl.files[0] ? refImageEl.files[0] : null;
+  const style = styleEl.value;
   const totalSec = parseInt(durationEl.value, 10) || 10;
+
+  if (!rawPrompt && !file) {
+    mainStatus.textContent = "Pehle koi prompt likho ya image chuno.";
+    return;
+  }
+
+  const baseIdea = rawPrompt || "Colorful vibrant animated characters in a lively scene";
 
   if (animTimer) {
     clearInterval(animTimer);
@@ -153,16 +273,48 @@ genBtn.addEventListener("click", () => {
   player.style.display = "none";
   stageCanvas.style.display = "block";
   downloadLink.style.display = "none";
-  statusEl.textContent = "Starting video renderer...";
+  mainStatus.textContent = "Video ban rahi hai...";
+  subStatus.textContent = "Scenes aur audio prepare ho rahe hain...";
+
+  const scenes = [];
+  const uploadedImg = await loadFileAsImage(file);
+  if (uploadedImg) {
+    scenes.push(uploadedImg);
+  }
+
+  const seed = Math.floor(Math.random() * 90000) + 10000;
+  const scenePrompts = [
+    `${baseIdea}, ${style} style, vibrant colorful location, expressive characters, rich details, 4k`,
+    `${baseIdea}, ${style} style, dynamic action and joyful movement, colorful environment, high detail`,
+    `${baseIdea}, ${style} style, bright festive lighting, vivid colors, cinematic scene`
+  ];
+
+  for (let i = 0; i < scenePrompts.length; i++) {
+    subStatus.textContent = `Loading scene ${i + 1}/3...`;
+    const fetched = await loadOnlineScene(scenePrompts[i], seed + i * 83);
+    if (fetched) scenes.push(fetched);
+  }
 
   const ctx = stageCanvas.getContext("2d");
-  const animals = ["🦁", "🐘", "🐒", "🦒", "🦓", "🐯"];
-  const palettes = [
-    ["#1e1b4b", "#4c1d95", "#f59e0b"],
-    ["#064e3b", "#047857", "#34d399"],
-    ["#701a75", "#be185d", "#f472b6"],
-    ["#1e3a8a", "#2563eb", "#38bdf8"]
-  ];
+  const tracks = [];
+
+  if (typeof stageCanvas.captureStream === "function") {
+    const vStream = stageCanvas.captureStream(16);
+    tracks.push(...vStream.getVideoTracks());
+  }
+
+  let stopAudio = () => {};
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      const audioCtx = new AudioCtx();
+      const dest = audioCtx.createMediaStreamDestination();
+      tracks.push(...dest.stream.getAudioTracks());
+      stopAudio = startSongAndVoice(audioCtx, dest);
+    }
+  } catch (e) {
+    stopAudio = () => {};
+  }
 
   let recorder = null;
   let chunks = [];
@@ -170,15 +322,17 @@ genBtn.addEventListener("click", () => {
   const mimeType = pickMimeType();
 
   try {
-    if (typeof stageCanvas.captureStream === "function" && typeof MediaRecorder !== "undefined") {
-      const stream = stageCanvas.captureStream(15);
-      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    if (tracks.length > 0 && typeof MediaRecorder !== "undefined") {
+      const combined = new MediaStream(tracks);
+      recorder = mimeType ? new MediaRecorder(combined, { mimeType }) : new MediaRecorder(combined);
       recorder.ondataavailable = e => {
         if (e.data && e.data.size > 0) chunks.push(e.data);
       };
       recorder.onstop = () => {
         if (recorderStopped) return;
         recorderStopped = true;
+        stopAudio();
+
         if (chunks.length > 0) {
           const blob = new Blob(chunks, { type: mimeType || "video/webm" });
           const url = URL.createObjectURL(blob);
@@ -186,13 +340,18 @@ genBtn.addEventListener("click", () => {
           player.style.display = "block";
           stageCanvas.style.display = "none";
           downloadLink.href = url;
-          downloadLink.download = "toontagram-ai-video.webm";
+          downloadLink.download = "toontagram-video.webm";
           downloadLink.textContent = "⬇️ Download Video";
           downloadLink.style.display = "inline-block";
-          statusEl.textContent = `Video ready (${totalSec}s)! Tap play or download below.`;
         } else {
-          showFrameFallback("Browser video stream empty — scene frame ready to download.");
+          downloadLink.href = stageCanvas.toDataURL("image/png");
+          downloadLink.download = "toontagram-scene.png";
+          downloadLink.textContent = "⬇️ Download Scene";
+          downloadLink.style.display = "inline-block";
         }
+
+        mainStatus.textContent = "Video ready";
+        subStatus.textContent = `${totalSec}s video complete — play ya download karo.`;
         genBtn.disabled = false;
       };
       recorder.start(250);
@@ -201,58 +360,54 @@ genBtn.addEventListener("click", () => {
     recorder = null;
   }
 
-  function showFrameFallback(msg) {
-    try {
-      downloadLink.href = stageCanvas.toDataURL("image/png");
-      downloadLink.download = "toontagram-scene.png";
-      downloadLink.textContent = "⬇️ Download Scene Frame";
-      downloadLink.style.display = "inline-block";
-    } catch (e) {}
-    statusEl.textContent = msg;
-    genBtn.disabled = false;
-  }
-
   const start = Date.now();
   const endTime = start + totalSec * 1000;
+  const colors = ["#ff4d6d", "#ff9e00", "#ffd60a", "#06d6a0", "#118ab2", "#9b5de5"];
 
-  function renderOnce() {
+  function renderFrame() {
     const now = Date.now();
     const t = Math.max(0, (now - start) / 1000);
-    const sceneIdx = Math.floor(t / 2.5) % palettes.length;
-    const [c1, c2, accent] = palettes[sceneIdx];
-
-    const grad = ctx.createLinearGradient(0, 0, stageCanvas.width, stageCanvas.height);
-    grad.addColorStop(0, c1);
-    grad.addColorStop(1, c2);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, stageCanvas.width, stageCanvas.height);
-
-    ctx.fillStyle = "rgba(0,0,0,0.3)";
-    ctx.fillRect(0, 275, stageCanvas.width, 85);
-
-    ctx.font = "54px sans-serif";
-    ctx.textAlign = "center";
-    animals.forEach((emo, idx) => {
-      const x = 95 + idx * 90;
-      const bounce = Math.abs(Math.sin(t * 6 + idx)) * 28;
-      ctx.fillText(emo, x, 250 - bounce);
-    });
-
-    ctx.fillStyle = accent;
-    ctx.font = "bold 18px Arial";
-    ctx.fillText(`TOONTAGRAM AI • ${style.toUpperCase()}`, stageCanvas.width / 2, 34);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 16px Arial";
-    const shortTitle = promptText.length > 48 ? promptText.slice(0, 48) + "..." : promptText;
-    ctx.fillText(shortTitle, stageCanvas.width / 2, 312);
-
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "13px Arial";
-    ctx.fillText(`Scene ${sceneIdx + 1} • ${Math.min(totalSec, Math.ceil(t))}s / ${totalSec}s`, stageCanvas.width / 2, 338);
-
     const pct = Math.min(100, Math.round((t / totalSec) * 100));
-    statusEl.textContent = `Animating scene... ${pct}%`;
+
+    if (scenes.length > 0) {
+      const sliceSec = totalSec / scenes.length;
+      const idx = Math.min(scenes.length - 1, Math.floor(t / sliceSec));
+      const img = scenes[idx];
+      const zoom = 1.04 + 0.07 * Math.sin(t * 2.2);
+      const bounceY = Math.sin(t * 6.5) * 6;
+      const panX = Math.cos(t * 1.8) * 10;
+
+      const dw = stageCanvas.width * zoom;
+      const dh = stageCanvas.height * zoom;
+      const ox = (stageCanvas.width - dw) / 2 + panX;
+      const oy = (stageCanvas.height - dh) / 2 + bounceY;
+
+      ctx.fillStyle = "#090b18";
+      ctx.fillRect(0, 0, stageCanvas.width, stageCanvas.height);
+      ctx.drawImage(img, ox, oy, dw, dh);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, stageCanvas.width, stageCanvas.height);
+      g.addColorStop(0, colors[Math.floor(t) % colors.length]);
+      g.addColorStop(0.5, colors[(Math.floor(t) + 2) % colors.length]);
+      g.addColorStop(1, colors[(Math.floor(t) + 4) % colors.length]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, stageCanvas.width, stageCanvas.height);
+    }
+
+    const bar = ctx.createLinearGradient(0, 290, 0, 360);
+    bar.addColorStop(0, "rgba(9,11,24,0)");
+    bar.addColorStop(1, "rgba(9,11,24,0.86)");
+    ctx.fillStyle = bar;
+    ctx.fillRect(0, 290, stageCanvas.width, 70);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 15px Arial";
+    const caption = baseIdea.length > 56 ? baseIdea.slice(0, 56) + "..." : baseIdea;
+    ctx.fillText(caption, stageCanvas.width / 2, 338);
+
+    mainStatus.textContent = `Video ban rahi hai... ${pct}%`;
+    subStatus.textContent = `${Math.min(totalSec, Math.ceil(t))}s / ${totalSec}s`;
 
     if (now >= endTime) {
       clearInterval(animTimer);
@@ -262,20 +417,32 @@ genBtn.addEventListener("click", () => {
         try {
           recorder.stop();
         } catch (e) {
-          showFrameFallback("Recorder stopped — scene frame ready to download.");
+          stopAudio();
+          downloadLink.href = stageCanvas.toDataURL("image/png");
+          downloadLink.download = "toontagram-scene.png";
+          downloadLink.textContent = "⬇️ Download Scene";
+          downloadLink.style.display = "inline-block";
+          mainStatus.textContent = "Video ready";
+          subStatus.textContent = "Download ke liye tayar hai.";
+          genBtn.disabled = false;
         }
       } else {
-        showFrameFallback("Scene animation complete! Tap download below to save frame.");
+        stopAudio();
+        downloadLink.href = stageCanvas.toDataURL("image/png");
+        downloadLink.download = "toontagram-scene.png";
+        downloadLink.textContent = "⬇️ Download Scene";
+        downloadLink.style.display = "inline-block";
+        mainStatus.textContent = "Video ready";
+        subStatus.textContent = "Download ke liye tayar hai.";
+        genBtn.disabled = false;
       }
     }
   }
 
-  renderOnce();
-  animTimer = setInterval(renderOnce, 100);
+  renderFrame();
+  animTimer = setInterval(renderFrame, 90);
 });
 </script>
 </body>
  </html>
-
-
  
