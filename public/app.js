@@ -53,19 +53,24 @@ document.addEventListener("DOMContentLoaded", function () {
     return parseInt(durationEl ? durationEl.value : "10", 10) || 10;
   }
 
+  function cleanBannerText(raw) {
+    const firstPart = (raw || "").split(/negative prompt|scary|realistic blood/i)[0].trim();
+    return (firstPart || "3D Animal & Character Dance Party").slice(0, 70);
+  }
+
   const CHARS = [
-    ["baby_elephant", ["elephant", "haathi", "hathi"], "#f8fafc", "#94a3b8", "#334155", "#06b6d4", "stomp"],
-    ["baby_lion",     ["lion", "sher", "simba"],          "#fef9c3", "#f59e0b", "#9a3412", "#ef4444", "bhangra"],
-    ["baby_panda",    ["panda"],                          "#ffffff", "#cbd5e1", "#1e293b", "#3b82f6", "groove"],
-    ["baby_bunny",    ["bunny", "rabbit", "khargosh"],    "#fce7f3", "#f472b6", "#9d174d", "#14b8a6", "hop"],
-    ["baby_monkey",   ["monkey", "bandar"],               "#ffedd5", "#b45309", "#451a03", "#eab308", "spin"],
-    ["baby_cat",      ["cat", "kitty", "billi"],            "#fff7ed", "#fb923c", "#9a3412", "#ec4899", "twist"],
-    ["baby_bear",     ["bear", "bhalu", "teddy"],         "#fef3c7", "#92400e", "#451a03", "#10b981", "groove"],
-    ["baby_frog",     ["frog", "mendak"],                 "#dcfce7", "#22c55e", "#14532d", "#f97316", "hop"],
-    ["baby_dino",     ["dino", "dinosaur", "dragon"],     "#d1fae5", "#10b981", "#064e3b", "#f43f5e", "stomp"],
-    ["unicorn",       ["unicorn", "horse", "ghoda"],      "#fae8ff", "#e879f9", "#701a75", "#38bdf8", "prance"],
-    ["owl",           ["owl", "bird", "parrot"],          "#fef9c3", "#d97706", "#78350f", "#8b5cf6", "flap"],
-    ["robot",         ["robot", "bot", "3d"],             "#e0f2fe", "#38bdf8", "#0369a1", "#a855f7", "robotic"]
+    ["elephant", ["elephant", "haathi", "hathi"], "#f8fafc", "#94a3b8", "#334155", "#06b6d4", "stomp"],
+    ["lion",     ["lion", "sher", "simba"],          "#fef9c3", "#f59e0b", "#9a3412", "#ef4444", "bhangra"],
+    ["dino",     ["dino", "dinosaur", "dragon"],     "#d1fae5", "#10b981", "#064e3b", "#f43f5e", "stomp"],
+    ["bunny",    ["bunny", "rabbit", "khargosh"],    "#fce7f3", "#f472b6", "#9d174d", "#14b8a6", "hop"],
+    ["frog",     ["frog", "mendak"],                 "#dcfce7", "#22c55e", "#14532d", "#f97316", "hop"],
+    ["monkey",   ["monkey", "bandar"],               "#ffedd5", "#b45309", "#451a03", "#eab308", "spin"],
+    ["bear",     ["bear", "bhalu", "teddy"],         "#fef3c7", "#92400e", "#451a03", "#10b981", "groove"],
+    ["cat",      ["cat", "kitty", "billi"],            "#fff7ed", "#fb923c", "#9a3412", "#ec4899", "twist"],
+    ["unicorn",  ["unicorn", "horse", "ghoda"],      "#fae8ff", "#e879f9", "#701a75", "#38bdf8", "prance"],
+    ["owl",      ["owl", "bird", "parrot"],          "#fef9c3", "#d97706", "#78350f", "#8b5cf6", "flap"],
+    ["robot",    ["robot", "bot", "cyborg"],         "#e0f2fe", "#38bdf8", "#0369a1", "#a855f7", "robotic"],
+    ["panda",    ["panda"],                          "#ffffff", "#cbd5e1", "#1e293b", "#3b82f6", "groove"]
   ];
 
   function hashStr(s) {
@@ -91,11 +96,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const off = (hashStr(q || String(seed)) + seed) % CHARS.length;
     const rot = CHARS.map((_, i) => CHARS[(off + i) % CHARS.length]);
     const list = [...matched, ...rot.filter((c) => !matched.includes(c))].slice(0, 4);
-    const pad = Math.max(90, cw * 0.14);
+    const pad = Math.max(95, cw * 0.14);
     const span = Math.max(200, cw - pad * 2);
     return list.map((c, i) => ({
       kind: c[0], hi: c[2], mid: c[3], lo: c[4], outfit: c[5], move: c[6],
-      isBaby: isBaby || c[0].startsWith("baby_"),
+      isBaby,
       baseX: list.length > 1 ? pad + (i * span) / (list.length - 1) : cw / 2
     }));
   }
@@ -107,108 +112,172 @@ document.addEventListener("DOMContentLoaded", function () {
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   }
 
+  function drawCloud(ctx, x, y, s) {
+    ctx.fillStyle = "rgba(255,255,255,0.88)";
+    ctx.beginPath();
+    ctx.arc(x, y, 16 * s, 0, Math.PI * 2);
+    ctx.arc(x + 15 * s, y - 5 * s, 19 * s, 0, Math.PI * 2);
+    ctx.arc(x + 32 * s, y, 15 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawTree(ctx, x, gy, s, t, idx) {
+    const sway = Math.sin(t * 2.2 + idx) * 5 * s;
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(x - 6 * s, gy - 44 * s, 12 * s, 44 * s);
+    sphere(ctx, x + sway, gy - 62 * s, 26 * s, "#bbf7d0", "#22c55e", "#15803d");
+    sphere(ctx, x - 16 * s + sway * 0.8, gy - 50 * s, 18 * s, "#dcfce7", "#4ade80", "#166534");
+    sphere(ctx, x + 16 * s + sway * 0.8, gy - 50 * s, 18 * s, "#dcfce7", "#10b981", "#166534");
+  }
+
   function drawBg(ctx, w, h, theme, t) {
     const gy = Math.round(h * 0.72);
     const g = ctx.createLinearGradient(0, 0, 0, h);
     const palettes = {
-      space:   ["#090d2e", "#4c1d95", "#1e1b4b", "#3b0764"],
-      ocean:   ["#06b6d4", "#0284c7", "#0f766e", "#115e59"],
-      snow:    ["#38bdf8", "#bae6fd", "#f0f9ff", "#e2e8f0"],
-      rainbow: ["#f472b6", "#a855f7", "#38bdf8", "#6d28d9"],
+      space:   ["#090d2e", "#3b0764", "#1e1b4b", "#2e1065"],
+      ocean:   ["#06b6d4", "#0284c7", "#0369a1", "#0f766e"],
+      snow:    ["#38bdf8", "#bae6fd", "#e0f2fe", "#cbd5e1"],
+      rainbow: ["#f472b6", "#c084fc", "#38bdf8", "#5b21b6"],
       neon:    ["#09090b", "#1e1b4b", "#312e81", "#172554"],
-      sunset:  ["#fb7185", "#fb923c", "#fde047", "#9a3412"],
-      jungle:  ["#10b981", "#059669", "#064e3b", "#065f46"]
-    }[theme] || ["#10b981", "#059669", "#064e3b", "#065f46"];
+      sunset:  ["#fb7185", "#fb923c", "#fde047", "#7c2d12"],
+      jungle:  ["#38bdf8", "#86efac", "#4ade80", "#15803d"]
+    }[theme] || ["#38bdf8", "#86efac", "#4ade80", "#15803d"];
 
-    g.addColorStop(0, palettes[0]); g.addColorStop(0.55, palettes[1]); g.addColorStop(1, palettes[2]);
+    g.addColorStop(0, palettes[0]); g.addColorStop(0.58, palettes[1]); g.addColorStop(1, palettes[2]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
+    const sc = Math.max(0.85, Math.min(1.5, w / 800));
+
     if (theme === "space") {
-      sphere(ctx, w * 0.8, h * 0.22, Math.min(w, h) * 0.1, "#fef08a", "#ec4899", "#581c87");
-      for (let i = 0; i < 30; i++) {
-        ctx.fillStyle = i % 2 ? "#fde047" : "#38bdf8";
-        ctx.beginPath(); ctx.arc((i * 97 + Math.sin(t * 2 + i) * 8) % w, (i * 53) % gy, 2.5, 0, Math.PI * 2); ctx.fill();
+      sphere(ctx, w * 0.82, h * 0.2, 48 * sc, "#fef08a", "#f472b6", "#6b21a8");
+      for (let i = 0; i < 32; i++) {
+        ctx.fillStyle = i % 2 ? "#fde047" : "#67e8f9";
+        ctx.beginPath(); ctx.arc((i * 103 + Math.sin(t * 2 + i) * 6) % w, (i * 47) % gy, (i % 2) + 2, 0, Math.PI * 2); ctx.fill();
       }
     } else if (theme === "rainbow") {
-      ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#a855f7"].forEach((col, i) => {
-        ctx.strokeStyle = col; ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.arc(w * 0.5, gy, Math.min(w, h) * (0.24 + i * 0.03), Math.PI, 0); ctx.stroke();
+      ["#ef4444", "#f97316", "#facc15", "#22c55e", "#3b82f6", "#a855f7"].forEach((col, i) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 6 * sc;
+        ctx.beginPath(); ctx.arc(w * 0.5, gy, Math.min(w, h) * (0.22 + i * 0.026), Math.PI, 0); ctx.stroke();
       });
+      drawCloud(ctx, w * 0.16, h * 0.2, sc);
+      drawCloud(ctx, w * 0.76, h * 0.18, sc);
     } else if (theme === "snow") {
-      for (let i = 0; i < 24; i++) {
-        ctx.fillStyle = "#fff";
-        ctx.beginPath(); ctx.arc((i * 71 + Math.cos(t + i) * 10) % w, (t * 48 + i * 47) % gy, 3.5, 0, Math.PI * 2); ctx.fill();
+      sphere(ctx, w * 0.85, h * 0.18, 36 * sc, "#ffffff", "#e0f2fe", "#7dd3fc");
+      for (let i = 0; i < 26; i++) {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc((i * 79 + Math.cos(t + i) * 8) % w, (t * 45 + i * 41) % gy, 3.5 * sc, 0, Math.PI * 2); ctx.fill();
       }
     } else {
-      const sway = Math.sin(t * 2.5) * 10;
-      const cols = ["#34d399", "#4ade80", "#a3e635", "#2dd4bf"];
-      for (let i = 0; i < 6; i++) {
-        ctx.fillStyle = cols[i % cols.length];
-        ctx.beginPath(); ctx.arc(((i + 0.5) / 6) * w + sway, gy - 50, Math.max(34, Math.min(w, h) * 0.075), 0, Math.PI * 2); ctx.fill();
+      sphere(ctx, w * 0.15, h * 0.18, 38 * sc, "#fef9c3", "#facc15", "#f59e0b");
+      drawCloud(ctx, w * 0.35, h * 0.16, sc);
+      drawCloud(ctx, w * 0.72, h * 0.21, sc * 0.9);
+      for (let i = 0; i < 4; i++) {
+        const tx = ((i + 0.5) / 4) * w;
+        drawTree(ctx, tx, gy, sc, t, i);
       }
     }
-    ctx.fillStyle = palettes[3]; ctx.fillRect(0, gy, w, h - gy);
+
+    ctx.fillStyle = palettes[3];
+    ctx.fillRect(0, gy, w, h - gy);
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillRect(0, gy, w, 4);
     return gy;
   }
 
   function motionOf(d, i, t) {
     const s1 = Math.sin(t * 6.5 + i * 1.1), a1 = Math.abs(s1);
-    if (d.move === "hop") return { jy: Math.pow(Math.abs(Math.sin(t * 7.5 + i * 1.3)), 1.4) * 35, sx: Math.cos(t * 4.5 + i) * 18, tilt: Math.sin(t * 7.5 + i) * 0.18, rx: 1.08, ry: 0.94 };
-    if (d.move === "stomp") return { jy: Math.abs(Math.sin(t * 4.2 + i * 0.8)) * 14, sx: Math.sin(t * 2.5 + i) * 14, tilt: Math.sin(t * 4.2 + i) * 0.24, rx: 1.14, ry: 0.92 };
-    if (d.move === "spin") return { jy: Math.abs(Math.sin(t * 8 + i)) * 25, sx: Math.sin(t * 5.2 + i * 1.4) * 26, tilt: Math.sin(t * 9 + i) * 0.35, rx: 0.96 + Math.abs(Math.cos(t * 6 + i)) * 0.1, ry: 1.04 };
+    if (d.move === "hop") return { jy: Math.pow(Math.abs(Math.sin(t * 7.5 + i * 1.3)), 1.4) * 34, sx: Math.cos(t * 4.5 + i) * 16, tilt: Math.sin(t * 7.5 + i) * 0.16, rx: 1.07, ry: 0.95 };
+    if (d.move === "stomp") return { jy: Math.abs(Math.sin(t * 4.2 + i * 0.8)) * 12, sx: Math.sin(t * 2.5 + i) * 12, tilt: Math.sin(t * 4.2 + i) * 0.2, rx: 1.12, ry: 0.93 };
+    if (d.move === "spin") return { jy: Math.abs(Math.sin(t * 8 + i)) * 24, sx: Math.sin(t * 5.2 + i * 1.4) * 22, tilt: Math.sin(t * 9 + i) * 0.3, rx: 0.96 + Math.abs(Math.cos(t * 6 + i)) * 0.1, ry: 1.04 };
     if (d.move === "robotic") {
       const st = Math.round(Math.abs(Math.sin(t * 4.8 + i)) * 2), dr = Math.round(Math.sin(t * 4.8 + i));
-      return { jy: st * 11, sx: dr * 16, tilt: dr * 0.16, rx: 1.04, ry: 0.96 };
+      return { jy: st * 10, sx: dr * 14, tilt: dr * 0.14, rx: 1.04, ry: 0.96 };
     }
-    return { jy: a1 * 22, sx: Math.sin(t * 3.8 + i * 1.2) * 18, tilt: s1 * 0.16, rx: 1.06, ry: 0.98 };
+    return { jy: a1 * 20, sx: Math.sin(t * 3.8 + i * 1.2) * 16, tilt: s1 * 0.15, rx: 1.06, ry: 0.98 };
   }
 
   function drawChar(ctx, d, i, t, gy, cw) {
-    const sc = Math.max(0.9, Math.min(1.65, cw / 640));
+    const sc = Math.max(0.9, Math.min(1.6, cw / 640));
     const m = motionOf(d, i, t);
     const x = d.baseX + m.sx * sc;
-    ctx.fillStyle = "rgba(0,0,0,0.32)";
-    ctx.beginPath(); ctx.ellipse(x, gy + 10 * sc, Math.max(14, (32 - m.jy * 0.22) * sc), 9 * sc, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath(); ctx.ellipse(x, gy + 9 * sc, Math.max(14, (30 - m.jy * 0.2) * sc), 8 * sc, 0, 0, Math.PI * 2); ctx.fill();
 
     ctx.save();
     ctx.translate(x, gy - m.jy * sc);
     ctx.rotate(m.tilt);
     ctx.scale(m.rx, m.ry);
 
-    const leg = (d.move === "robotic" ? Math.round(Math.sin(t * 4.8 + i)) * 12 : Math.sin(t * 6.8 + i) * 13) * sc;
-    const arm = (d.move === "flap" ? Math.sin(t * 10 + i) * 24 : d.move === "robotic" ? Math.round(Math.cos(t * 4.8 + i)) * 18 : Math.cos(t * 7.5 + i) * 16) * sc;
+    const leg = (d.move === "robotic" ? Math.round(Math.sin(t * 4.8 + i)) * 11 : Math.sin(t * 6.8 + i) * 12) * sc;
+    const arm = (d.move === "flap" ? Math.sin(t * 10 + i) * 22 : d.move === "robotic" ? Math.round(Math.cos(t * 4.8 + i)) * 16 : Math.cos(t * 7.5 + i) * 15) * sc;
 
+    // Tail / Spikes behind body
+    if (d.kind === "dino") {
+      ctx.fillStyle = "#ef4444";
+      [-8, -18, -28].forEach((py, k) => {
+        ctx.beginPath();
+        ctx.moveTo(-18 * sc, (py - 4) * sc);
+        ctx.lineTo(-29 * sc, py * sc);
+        ctx.lineTo(-18 * sc, (py + 4) * sc);
+        ctx.fill();
+      });
+      ctx.strokeStyle = d.mid; ctx.lineWidth = 8 * sc; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-16 * sc, 10 * sc); ctx.quadraticCurveTo(-36 * sc, (14 + Math.sin(t * 6 + i) * 8) * sc, -44 * sc, 4 * sc); ctx.stroke();
+    } else if (d.kind === "lion" || d.kind === "cat" || d.kind === "monkey") {
+      ctx.strokeStyle = d.mid; ctx.lineWidth = 5 * sc; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-16 * sc, 10 * sc); ctx.quadraticCurveTo(-34 * sc, (2 + Math.sin(t * 8 + i) * 12) * sc, -30 * sc, -14 * sc); ctx.stroke();
+    } else if (d.kind === "bunny") {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(-20 * sc, 10 * sc, 7 * sc, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Legs
     ctx.strokeStyle = d.lo; ctx.lineWidth = (/elephant|bear|dino/.test(d.kind) ? 12 : 8) * sc; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(-10 * sc, 14 * sc); ctx.lineTo(-14 * sc + leg, 34 * sc); ctx.moveTo(10 * sc, 14 * sc); ctx.lineTo(14 * sc - leg, 34 * sc); ctx.stroke();
 
+    // Arms
     ctx.strokeStyle = d.outfit; ctx.lineWidth = (d.kind === "robot" ? 9 : 7) * sc;
-    ctx.beginPath(); ctx.moveTo(-18 * sc, -4 * sc); ctx.lineTo(-35 * sc, -22 * sc + arm); ctx.moveTo(18 * sc, -4 * sc); ctx.lineTo(35 * sc, -22 * sc - arm); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-18 * sc, -4 * sc); ctx.lineTo(-34 * sc, -20 * sc + arm); ctx.moveTo(18 * sc, -4 * sc); ctx.lineTo(34 * sc, -20 * sc - arm); ctx.stroke();
 
+    // Distinct Body Shapes
     if (d.kind === "robot") {
       ctx.fillStyle = d.outfit; ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 2.5 * sc;
       ctx.beginPath(); ctx.roundRect(-21 * sc, -16 * sc, 42 * sc, 34 * sc, 6 * sc); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#fde047"; ctx.fillRect(-10 * sc, -8 * sc, 20 * sc, 8 * sc);
-    } else if (d.kind.includes("elephant")) {
+    } else if (d.kind === "elephant") {
       sphere(ctx, 0, 5 * sc, 26 * sc, "#f8fafc", d.mid, d.lo);
-      ctx.fillStyle = d.outfit; ctx.fillRect(-20 * sc, -4 * sc, 40 * sc, 14 * sc);
+      ctx.fillStyle = d.outfit; ctx.fillRect(-20 * sc, -4 * sc, 40 * sc, 13 * sc);
+    } else if (d.kind === "frog") {
+      sphere(ctx, 0, 8 * sc, 23 * sc, "#dcfce7", d.mid, d.lo);
+    } else if (d.kind === "dino") {
+      sphere(ctx, 0, 5 * sc, 22 * sc, "#d1fae5", d.mid, d.lo);
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath(); ctx.ellipse(4 * sc, 6 * sc, 11 * sc, 14 * sc, 0, 0, Math.PI * 2); ctx.fill();
     } else {
-      sphere(ctx, 0, 4 * sc, 21 * sc, "#ffffff", d.outfit, d.lo);
+      sphere(ctx, 0, 4 * sc, 20 * sc, "#ffffff", d.outfit, d.lo);
     }
 
-    const hy = (d.kind.includes("frog") ? -24 : -34) * sc, hr = (d.isBaby ? 24 : 21) * sc;
-    if (d.kind.includes("lion")) {
-      for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; ctx.fillStyle = "#c2410c"; ctx.beginPath(); ctx.arc(Math.cos(a) * 26 * sc, hy + Math.sin(a) * 26 * sc, 8.5 * sc, 0, Math.PI * 2); ctx.fill(); }
-    } else if (d.kind.includes("elephant")) {
+    // Distinct Head & Ears/Horns
+    const hy = (d.kind === "frog" ? -24 : -34) * sc, hr = (d.isBaby ? 23 : 20) * sc;
+    if (d.kind === "lion") {
+      for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; ctx.fillStyle = "#c2410c"; ctx.beginPath(); ctx.arc(Math.cos(a) * 25 * sc, hy + Math.sin(a) * 25 * sc, 8 * sc, 0, Math.PI * 2); ctx.fill(); }
+    } else if (d.kind === "elephant") {
       ctx.fillStyle = d.mid; ctx.beginPath(); ctx.ellipse(-25 * sc, hy, 13 * sc, 19 * sc, -0.25, 0, Math.PI * 2); ctx.ellipse(25 * sc, hy, 13 * sc, 19 * sc, 0.25, 0, Math.PI * 2); ctx.fill();
-    } else if (d.kind.includes("bunny")) {
+    } else if (d.kind === "bunny") {
       ctx.fillStyle = d.mid; ctx.beginPath(); ctx.ellipse(-9 * sc, hy - 30 * sc, 6.5 * sc, 18 * sc, -0.1, 0, Math.PI * 2); ctx.ellipse(9 * sc, hy - 30 * sc, 6.5 * sc, 18 * sc, 0.1, 0, Math.PI * 2); ctx.fill();
     } else if (d.kind === "robot") {
       ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3 * sc; ctx.beginPath(); ctx.moveTo(0, hy - 18 * sc); ctx.lineTo(0, hy - 32 * sc); ctx.stroke();
       ctx.fillStyle = "#f43f5e"; ctx.beginPath(); ctx.arc(0, hy - 34 * sc, 5.5 * sc, 0, Math.PI * 2); ctx.fill();
     } else if (d.kind === "unicorn") {
       ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.moveTo(-5 * sc, hy - 18 * sc); ctx.lineTo(0, hy - 38 * sc); ctx.lineTo(5 * sc, hy - 18 * sc); ctx.fill();
+    } else if (d.kind === "cat" || d.kind === "owl") {
+      ctx.fillStyle = d.mid;
+      ctx.beginPath();
+      ctx.moveTo(-17 * sc, hy - 10 * sc); ctx.lineTo(-11 * sc, hy - 26 * sc); ctx.lineTo(-4 * sc, hy - 15 * sc);
+      ctx.moveTo(17 * sc, hy - 10 * sc); ctx.lineTo(11 * sc, hy - 26 * sc); ctx.lineTo(4 * sc, hy - 15 * sc);
+      ctx.fill();
     } else {
-      ctx.fillStyle = d.mid; ctx.beginPath(); ctx.arc(-18 * sc, hy - 15 * sc, 8.5 * sc, 0, Math.PI * 2); ctx.arc(18 * sc, hy - 15 * sc, 8.5 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = d.mid; ctx.beginPath(); ctx.arc(-17 * sc, hy - 15 * sc, 8 * sc, 0, Math.PI * 2); ctx.arc(17 * sc, hy - 15 * sc, 8 * sc, 0, Math.PI * 2); ctx.fill();
     }
 
     if (d.kind === "robot") {
@@ -218,12 +287,12 @@ document.addEventListener("DOMContentLoaded", function () {
       sphere(ctx, 0, hy, hr, d.hi, d.mid, d.lo);
     }
 
-    if (d.kind.includes("elephant")) {
+    if (d.kind === "elephant") {
       ctx.strokeStyle = d.mid; ctx.lineWidth = 8 * sc;
       ctx.beginPath(); ctx.moveTo(0, hy + 4 * sc); ctx.quadraticCurveTo(8 * sc, hy + 20 * sc, (17 + Math.sin(t * 6 + i) * 6) * sc, hy + 14 * sc); ctx.stroke();
     }
 
-    const er = (d.isBaby ? 4.4 : 3.4) * sc;
+    const er = (d.isBaby ? 4.3 : 3.4) * sc;
     ctx.fillStyle = d.kind === "robot" ? "#38bdf8" : "#0f172a";
     ctx.beginPath(); ctx.arc(-8 * sc, hy - 2 * sc, er, 0, Math.PI * 2); ctx.arc(8 * sc, hy - 2 * sc, er, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fff";
@@ -253,7 +322,8 @@ document.addEventListener("DOMContentLoaded", function () {
   if (!genBtn) return;
 
   genBtn.addEventListener("click", () => {
-    const idea = ((promptEl && promptEl.value) || "").trim() || "3D baby elephant, baby lion, baby bunny and robot dancing in colorful jungle";
+    const rawIdea = ((promptEl && promptEl.value) || "").trim();
+    const idea = cleanBannerText(rawIdea);
     const ratio = (ratioEl && ratioEl.value) || "16:9";
     setRatio(ratio);
 
@@ -273,8 +343,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const ctx = stageCanvas.getContext("2d");
     const tracks = [];
-    const fps = totalSec >= 120 ? 12 : 18;
-    const stepMs = totalSec >= 120 ? 120 : 80;
+    const fps = totalSec >= 120 ? 10 : 18;
+    const stepMs = totalSec >= 120 ? 150 : 80;
 
     try { if (stageCanvas.captureStream) tracks.push(...stageCanvas.captureStream(fps).getVideoTracks()); } catch (e) {}
 
@@ -335,7 +405,7 @@ document.addEventListener("DOMContentLoaded", function () {
       ctx.fillRect(0, stageCanvas.height - bh, stageCanvas.width, bh);
       ctx.textAlign = "center"; ctx.fillStyle = "#fde047";
       ctx.font = "bold " + Math.max(14, Math.min(24, Math.round(stageCanvas.width * 0.022))) + "px Arial";
-      ctx.fillText(idea.slice(0, 72), stageCanvas.width / 2, stageCanvas.height - bh * 0.35);
+      ctx.fillText(idea, stageCanvas.width / 2, stageCanvas.height - bh * 0.35);
 
       mainStatus.textContent = "Creating your video... " + pct + "%";
       subStatus.textContent = Math.min(totalSec, Math.ceil(t)) + "s / " + totalSec + "s (" + ratio + ")";
@@ -353,4 +423,3 @@ document.addEventListener("DOMContentLoaded", function () {
     timer = setInterval(frame, stepMs);
   });
 });
-        
