@@ -59,10 +59,14 @@ function readBody(req) {
   });
 }
 
-function isValidOwner(req, body = {}) {
-  const headerKey = req.headers["x-owner-key"];
-  const key = typeof headerKey === "string" && headerKey ? headerKey : body.ownerKey;
-  return Boolean(OWNER_KEY && typeof key === "string" && key === OWNER_KEY);
+function isValidOwner(req) {
+  const key = req.headers["x-owner-key"];
+
+  return Boolean(
+    OWNER_KEY &&
+    typeof key === "string" &&
+    key === OWNER_KEY
+  );
 }
 
 function buildScenePlan(prompt, style, totalSeconds) {
@@ -200,12 +204,6 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log("TOONTAGRAM AI server running on " + PORT);
-});function isValidOwner(req) {
-  const key = req.headers["x-owner-key"];
-  return Boolean(
-    OWNER_KEY &&
-    typeof key === "string" &&
-    key === OWNER_KEY
   );
 }
     
