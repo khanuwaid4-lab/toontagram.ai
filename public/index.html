@@ -101,457 +101,437 @@ footer{text-align:center;padding:28px;color:#999db5;font-size:13px}
 <footer>TOONTAGRAM AI © 2026</footer>
 
 <script>
-const dpInput = document.getElementById("dpInput");
-const headerDp = document.getElementById("headerDp");
-const studioDp = document.getElementById("studioDp");
-const promptEl = document.getElementById("prompt");
-const styleEl = document.getElementById("style");
-const durationEl = document.getElementById("duration");
-const genBtn = document.getElementById("generate");
-const mainStatus = document.getElementById("mainStatus");
-const subStatus = document.getElementById("subStatus");
-const videoWrap = document.getElementById("videoWrap");
-const player = document.getElementById("player");
-const stageCanvas = document.getElementById("stageCanvas");
-const downloadLink = document.getElementById("downloadLink");
+(function () {
+  const dpInput = document.getElementById("dpInput");
+  const headerDp = document.getElementById("headerDp");
+  const studioDp = document.getElementById("studioDp");
+  const promptEl = document.getElementById("prompt");
+  const styleEl = document.getElementById("style");
+  const durationEl = document.getElementById("duration");
+  const genBtn = document.getElementById("generate");
+  const mainStatus = document.getElementById("mainStatus");
+  const subStatus = document.getElementById("subStatus");
+  const videoWrap = document.getElementById("videoWrap");
+  const player = document.getElementById("player");
+  const stageCanvas = document.getElementById("stageCanvas");
+  const downloadLink = document.getElementById("downloadLink");
 
-const DP_STORAGE_KEY = "toontagram_custom_dp";
+  const DP_STORAGE_KEY = "toontagram_custom_dp";
 
-function applyDp(dataUrl) {
-  if (!dataUrl) return;
-  headerDp.src = dataUrl;
-  studioDp.src = dataUrl;
-}
-
-try {
-  const savedDp = localStorage.getItem(DP_STORAGE_KEY);
-  if (savedDp) applyDp(savedDp);
-} catch (e) {}
-
-dpInput.addEventListener("change", () => {
-  const file = dpInput.files && dpInput.files[0] ? dpInput.files[0] : null;
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const resultUrl = reader.result;
-    applyDp(resultUrl);
-    try { localStorage.setItem(DP_STORAGE_KEY, resultUrl); } catch (e) {}
-    subStatus.textContent = "DP updated & saved.";
-  };
-  reader.readAsDataURL(file);
-});
-
-let animTimer = null;
-
-function pickMimeType() {
-  if (typeof MediaRecorder === "undefined") return "";
-  const types = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
-  for (const t of types) {
-    if (MediaRecorder.isTypeSupported(t)) return t;
+  function applyDp(dataUrl) {
+    if (!dataUrl) return;
+    headerDp.src = dataUrl;
+    studioDp.src = dataUrl;
   }
-  return "";
-}
 
-function shadeSphere(ctx, x, y, r, hi, mid, lo) {
-  const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.08, x, y, r);
-  g.addColorStop(0, hi);
-  g.addColorStop(0.55, mid);
-  g.addColorStop(1, lo);
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-}
+  try {
+    const savedDp = localStorage.getItem(DP_STORAGE_KEY);
+    if (savedDp) applyDp(savedDp);
+  } catch (e) {}
 
-function getTheme(text, style) {
-  const q = (text + " " + style).toLowerCase();
-  if (q.includes("space") || q.includes("moon") || q.includes("star")) return "space";
-  if (q.includes("ocean") || q.includes("sea") || q.includes("water")) return "ocean";
-  if (q.includes("snow") || q.includes("ice") || q.includes("winter")) return "snow";
-  return "jungle";
-}
-
-function buildDancers(text, seed) {
-  const q = text.toLowerCase();
-  const all = ["lion", "panda", "bunny", "robot", "dragon"];
-  const picked = [];
-  if (q.includes("lion") || q.includes("sher")) picked.push("lion");
-  if (q.includes("panda")) picked.push("panda");
-  if (q.includes("bunny") || q.includes("rabbit")) picked.push("bunny");
-  if (q.includes("robot") || q.includes("bot")) picked.push("robot");
-  if (q.includes("dragon")) picked.push("dragon");
-
-  const cast = picked.length > 0
-    ? [...picked, ...all.filter(k => !picked.includes(k))].slice(0, 4)
-    : [0, 1, 2, 3].map(i => all[(seed + i) % all.length]);
-
-  const palettes = [
-    { hi: "#fef08a", mid: "#f59e0b", lo: "#9a3412", outfit: "#ef4444" },
-    { hi: "#ffffff", mid: "#cbd5e1", lo: "#1e293b", outfit: "#3b82f6" },
-    { hi: "#fbcfe8", mid: "#f472b6", lo: "#9d174d", outfit: "#10b981" },
-    { hi: "#bae6fd", mid: "#38bdf8", lo: "#0369a1", outfit: "#8b5cf6" },
-    { hi: "#bbf7d0", mid: "#22c55e", lo: "#14532d", outfit: "#f97316" }
-  ];
-
-  return cast.map((kind, i) => {
-    const p = palettes[(seed + i) % palettes.length];
-    return {
-      kind,
-      baseX: 120 + i * 133,
-      hi: p.hi,
-      mid: p.mid,
-      lo: p.lo,
-      outfit: p.outfit
-    };
-  });
-}
-
-function drawAnimatedBackground(ctx, w, h, theme, t) {
-  if (theme === "space") {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#05081e");
-    g.addColorStop(0.6, "#2e1065");
-    g.addColorStop(1, "#1e1b4b");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-
-    for (let i = 0; i < 24; i++) {
-      const sx = (i * 59 + Math.sin(t + i) * 6) % w;
-      const sy = (i * 37) % 240;
-      const rad = 1.5 + Math.abs(Math.sin(t * 3 + i)) * 2;
-      ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#38bdf8";
-      ctx.beginPath();
-      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = "#31105f";
-    ctx.fillRect(0, 265, w, 95);
-  } else if (theme === "ocean") {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#0284c7");
-    g.addColorStop(0.65, "#0d9488");
-    g.addColorStop(1, "#115e59");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-
-    for (let i = 0; i < 12; i++) {
-      const bx = (i * 58 + 20) % w;
-      const by = 260 - ((t * 45 + i * 28) % 230);
-      ctx.strokeStyle = "rgba(255,255,255,0.45)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(bx, by, 5 + (i % 4), 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#134e4a";
-    ctx.fillRect(0, 265, w, 95);
-  } else if (theme === "snow") {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#1d4ed8");
-    g.addColorStop(0.6, "#7dd3fc");
-    g.addColorStop(1, "#e0f2fe");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-
-    for (let i = 0; i < 22; i++) {
-      const fx = (i * 43 + Math.sin(t * 2 + i) * 10) % w;
-      const fy = (t * 50 + i * 24) % 270;
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.beginPath();
-      ctx.arc(fx, fy, 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = "#f1f5f9";
-    ctx.fillRect(0, 265, w, 95);
-  } else {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#047857");
-    g.addColorStop(0.55, "#10b981");
-    g.addColorStop(1, "#064e3b");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-
-    // Swaying background palm/jungle bushes
-    const sway = Math.sin(t * 2.5) * 6;
-    ctx.fillStyle = "#15803d";
-    [70, 230, 410, 570].forEach((tx) => {
-      ctx.beginPath();
-      ctx.arc(tx + sway, 240, 38, 0, Math.PI * 2);
-      ctx.fill();
+  if (dpInput) {
+    dpInput.addEventListener("change", () => {
+      const file = dpInput.files && dpInput.files[0] ? dpInput.files[0] : null;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const resultUrl = reader.result;
+        applyDp(resultUrl);
+        try { localStorage.setItem(DP_STORAGE_KEY, resultUrl); } catch (e) {}
+        subStatus.textContent = "DP updated & saved.";
+      };
+      reader.readAsDataURL(file);
     });
-
-    ctx.fillStyle = "#14532d";
-    ctx.fillRect(0, 265, w, 95);
   }
 
-  // Dancing light beams
-  for (let i = 0; i < 3; i++) {
-    const lx = 160 + i * 160 + Math.sin(t * 2 + i) * 20;
-    ctx.fillStyle = "rgba(255,255,255,0.1)";
+  let animTimer = null;
+
+  function pickMimeType() {
+    if (typeof MediaRecorder === "undefined") return "";
+    const types = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
+    for (const t of types) {
+      try {
+        if (MediaRecorder.isTypeSupported(t)) return t;
+      } catch (e) {}
+    }
+    return "";
+  }
+
+  function shadeSphere(ctx, x, y, r, hi, mid, lo) {
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.08, x, y, r);
+    g.addColorStop(0, hi);
+    g.addColorStop(0.55, mid);
+    g.addColorStop(1, lo);
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(lx, 0);
-    ctx.lineTo(lx - 45, 265);
-    ctx.lineTo(lx + 45, 265);
-    ctx.closePath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
-}
 
-function drawDancingCharacter(ctx, d, idx, t) {
-  // Real dance motion: vertical jump, side step, body twist, arm wave, leg kick
-  const beat = Math.abs(Math.sin(t * 6.5 + idx * 1.1));
-  const jumpY = beat * 20;
-  const sideStepX = Math.sin(t * 3.6 + idx * 1.2) * 16;
-  const tilt = Math.sin(t * 6.5 + idx * 1.1) * 0.14;
-  const x = d.baseX + sideStepX;
-  const groundY = 268;
+  function getTheme(text, style) {
+    const q = (text + " " + style).toLowerCase();
+    if (q.includes("space") || q.includes("moon") || q.includes("star")) return "space";
+    if (q.includes("ocean") || q.includes("sea") || q.includes("water")) return "ocean";
+    if (q.includes("snow") || q.includes("ice") || q.includes("winter")) return "snow";
+    return "jungle";
+  }
 
-  // Shadow shrinks as character jumps higher
-  ctx.fillStyle = "rgba(0,0,0,0.35)";
-  ctx.beginPath();
-  ctx.ellipse(x, groundY + 8, 32 - beat * 8, 8 - beat * 2, 0, 0, Math.PI * 2);
-  ctx.fill();
+  function buildDancers(text, seed) {
+    const q = text.toLowerCase();
+    const all = ["lion", "panda", "bunny", "robot", "dragon"];
+    const picked = [];
+    if (q.includes("lion") || q.includes("sher")) picked.push("lion");
+    if (q.includes("panda")) picked.push("panda");
+    if (q.includes("bunny") || q.includes("rabbit")) picked.push("bunny");
+    if (q.includes("robot") || q.includes("bot")) picked.push("robot");
+    if (q.includes("dragon")) picked.push("dragon");
 
-  ctx.save();
-  ctx.translate(x, groundY - jumpY);
-  ctx.rotate(tilt);
+    const cast = picked.length > 0
+      ? [...picked, ...all.filter(k => !picked.includes(k))].slice(0, 4)
+      : [0, 1, 2, 3].map(i => all[(seed + i) % all.length]);
 
-  // Dancing legs (alternating kick)
-  const leftKick = Math.sin(t * 6.5 + idx) * 10;
-  const rightKick = -Math.sin(t * 6.5 + idx) * 10;
-  ctx.strokeStyle = d.lo;
-  ctx.lineWidth = 9;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(-10, 14);
-  ctx.lineTo(-14 + leftKick, 34);
-  ctx.moveTo(10, 14);
-  ctx.lineTo(14 + rightKick, 34);
-  ctx.stroke();
+    const palettes = [
+      { hi: "#fef08a", mid: "#f59e0b", lo: "#9a3412", outfit: "#ef4444" },
+      { hi: "#ffffff", mid: "#cbd5e1", lo: "#1e293b", outfit: "#3b82f6" },
+      { hi: "#fbcfe8", mid: "#f472b6", lo: "#9d174d", outfit: "#10b981" },
+      { hi: "#bae6fd", mid: "#38bdf8", lo: "#0369a1", outfit: "#8b5cf6" },
+      { hi: "#bbf7d0", mid: "#22c55e", lo: "#14532d", outfit: "#f97316" }
+    ];
 
-  // Dancing arms (waving up and down to the beat)
-  const leftArmY = -24 + Math.cos(t * 7.5 + idx) * 14;
-  const rightArmY = -24 - Math.cos(t * 7.5 + idx) * 14;
-  ctx.strokeStyle = d.outfit;
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.moveTo(-19, -4);
-  ctx.lineTo(-36, leftArmY);
-  ctx.moveTo(19, -4);
-  ctx.lineTo(36, rightArmY);
-  ctx.stroke();
+    return cast.map((kind, i) => {
+      const p = palettes[(seed + i) % palettes.length];
+      return {
+        kind,
+        baseX: 120 + i * 133,
+        hi: p.hi,
+        mid: p.mid,
+        lo: p.lo,
+        outfit: p.outfit
+      };
+    });
+  }
 
-  // Body
-  ctx.save();
-  ctx.translate(0, 3);
-  ctx.scale(1.04, 1.1);
-  shadeSphere(ctx, 0, 0, 21, "#ffffff", d.outfit, d.lo);
-  ctx.restore();
+  function drawAnimatedBackground(ctx, w, h, theme, t) {
+    if (theme === "space") {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#05081e");
+      g.addColorStop(0.6, "#2e1065");
+      g.addColorStop(1, "#1e1b4b");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
 
-  const headY = -33;
+      for (let i = 0; i < 24; i++) {
+        const sx = (i * 59 + Math.sin(t + i) * 6) % w;
+        const sy = (i * 37) % 240;
+        const rad = 1.5 + Math.abs(Math.sin(t * 3 + i)) * 2;
+        ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#31105f";
+      ctx.fillRect(0, 265, w, 95);
+    } else if (theme === "ocean") {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#0284c7");
+      g.addColorStop(0.65, "#0d9488");
+      g.addColorStop(1, "#115e59");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
 
-  // Character features
-  if (d.kind === "lion") {
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2;
-      ctx.fillStyle = "#c2410c";
+      for (let i = 0; i < 12; i++) {
+        const bx = (i * 58 + 20) % w;
+        const by = 260 - ((t * 45 + i * 28) % 230);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(bx, by, 5 + (i % 4), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#134e4a";
+      ctx.fillRect(0, 265, w, 95);
+    } else if (theme === "snow") {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#1d4ed8");
+      g.addColorStop(0.6, "#7dd3fc");
+      g.addColorStop(1, "#e0f2fe");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < 22; i++) {
+        const fx = (i * 43 + Math.sin(t * 2 + i) * 10) % w;
+        const fy = (t * 50 + i * 24) % 270;
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.beginPath();
+        ctx.arc(fx, fy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(0, 265, w, 95);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#047857");
+      g.addColorStop(0.55, "#10b981");
+      g.addColorStop(1, "#064e3b");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      const sway = Math.sin(t * 2.5) * 6;
+      ctx.fillStyle = "#15803d";
+      [70, 230, 410, 570].forEach((tx) => {
+        ctx.beginPath();
+        ctx.arc(tx + sway, 240, 38, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = "#14532d";
+      ctx.fillRect(0, 265, w, 95);
+    }
+
+    for (let i = 0; i < 3; i++) {
+      const lx = 160 + i * 160 + Math.sin(t * 2 + i) * 20;
+      ctx.fillStyle = "rgba(255,255,255,0.1)";
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * 25, headY + Math.sin(a) * 25, 8.5, 0, Math.PI * 2);
+      ctx.moveTo(lx, 0);
+      ctx.lineTo(lx - 45, 265);
+      ctx.lineTo(lx + 45, 265);
+      ctx.closePath();
       ctx.fill();
     }
-  } else if (d.kind === "bunny") {
-    const earWiggle = Math.sin(t * 8 + idx) * 0.25;
+  }
+
+  function drawDancingCharacter(ctx, d, idx, t) {
+    const beat = Math.abs(Math.sin(t * 6.5 + idx * 1.1));
+    const jumpY = beat * 20;
+    const sideStepX = Math.sin(t * 3.6 + idx * 1.2) * 16;
+    const tilt = Math.sin(t * 6.5 + idx * 1.1) * 0.14;
+    const x = d.baseX + sideStepX;
+    const groundY = 268;
+
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath();
+    ctx.ellipse(x, groundY + 8, 32 - beat * 8, 8 - beat * 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.save();
-    ctx.rotate(earWiggle);
-    ctx.fillStyle = d.mid;
+    ctx.translate(x, groundY - jumpY);
+    ctx.rotate(tilt);
+
+    const leftKick = Math.sin(t * 6.5 + idx) * 10;
+    const rightKick = -Math.sin(t * 6.5 + idx) * 10;
+    ctx.strokeStyle = d.lo;
+    ctx.lineWidth = 9;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.ellipse(-9, headY - 30, 6, 18, -0.1, 0, Math.PI * 2);
-    ctx.ellipse(9, headY - 30, 6, 18, 0.1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  } else if (d.kind === "robot") {
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, headY - 21);
-    ctx.lineTo(0, headY - 34);
+    ctx.moveTo(-10, 14);
+    ctx.lineTo(-14 + leftKick, 34);
+    ctx.moveTo(10, 14);
+    ctx.lineTo(14 + rightKick, 34);
     ctx.stroke();
-    ctx.fillStyle = "#f43f5e";
+
+    const leftArmY = -24 + Math.cos(t * 7.5 + idx) * 14;
+    const rightArmY = -24 - Math.cos(t * 7.5 + idx) * 14;
+    ctx.strokeStyle = d.outfit;
+    ctx.lineWidth = 8;
     ctx.beginPath();
-    ctx.arc(0, headY - 36, 5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (d.kind === "dragon") {
-    ctx.fillStyle = "#ef4444";
-    ctx.beginPath();
-    ctx.moveTo(-10, headY - 19);
-    ctx.lineTo(-4, headY - 33);
-    ctx.lineTo(2, headY - 19);
-    ctx.moveTo(4, headY - 19);
-    ctx.lineTo(10, headY - 33);
-    ctx.lineTo(16, headY - 19);
-    ctx.fill();
-  } else {
+    ctx.moveTo(-19, -4);
+    ctx.lineTo(-36, leftArmY);
+    ctx.moveTo(19, -4);
+    ctx.lineTo(36, rightArmY);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(0, 3);
+    ctx.scale(1.04, 1.1);
+    shadeSphere(ctx, 0, 0, 21, "#ffffff", d.outfit, d.lo);
+    ctx.restore();
+
+    const headY = -33;
+
+    if (d.kind === "lion") {
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        ctx.fillStyle = "#c2410c";
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * 25, headY + Math.sin(a) * 25, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (d.kind === "bunny") {
+      const earWiggle = Math.sin(t * 8 + idx) * 0.25;
+      ctx.save();
+      ctx.rotate(earWiggle);
+      ctx.fillStyle = d.mid;
+      ctx.beginPath();
+      ctx.ellipse(-9, headY - 30, 6, 18, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(9, headY - 30, 6, 18, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (d.kind === "robot") {
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, headY - 21);
+      ctx.lineTo(0, headY - 34);
+      ctx.stroke();
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(0, headY - 36, 5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (d.kind === "dragon") {
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.moveTo(-10, headY - 19);
+      ctx.lineTo(-4, headY - 33);
+      ctx.lineTo(2, headY - 19);
+      ctx.moveTo(4, headY - 19);
+      ctx.lineTo(10, headY - 33);
+      ctx.lineTo(16, headY - 19);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(-17, headY - 16, 8, 0, Math.PI * 2);
+      ctx.arc(17, headY - 16, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    shadeSphere(ctx, 0, headY, 21, d.hi, d.mid, d.lo);
+
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.arc(-17, headY - 16, 8, 0, Math.PI * 2);
-    ctx.arc(17, headY - 16, 8, 0, Math.PI * 2);
+    ctx.arc(-7.5, headY - 2, 3.2, 0, Math.PI * 2);
+    ctx.arc(7.5, headY - 2, 3.2, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, headY + 5, 6.5, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+
+    ctx.restore();
   }
 
-  // Head
-  shadeSphere(ctx, 0, headY, 21, d.hi, d.mid, d.lo);
+  function startDanceMusic(audioCtx, dest) {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 783.99];
+    const bass = [130.81, 164.81, 196.0, 174.61];
+    let step = 0;
 
-  // Happy eyes & smile
-  ctx.fillStyle = "#0f172a";
-  ctx.beginPath();
-  ctx.arc(-7.5, headY - 2, 3.2, 0, Math.PI * 2);
-  ctx.arc(7.5, headY - 2, 3.2, 0, Math.PI * 2);
-  ctx.fill();
+    const timer = setInterval(() => {
+      if (!audioCtx || audioCtx.state === "closed") return;
+      try {
+        const now = audioCtx.currentTime;
 
-  ctx.strokeStyle = "#0f172a";
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.arc(0, headY + 5, 6.5, 0.1 * Math.PI, 0.9 * Math.PI);
-  ctx.stroke();
+        const lead = audioCtx.createOscillator();
+        const leadGain = audioCtx.createGain();
+        lead.type = "triangle";
+        lead.frequency.setValueAtTime(notes[step % notes.length], now);
+        leadGain.gain.setValueAtTime(0.001, now);
+        leadGain.gain.linearRampToValueAtTime(0.11, now + 0.03);
+        leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        lead.connect(leadGain);
+        leadGain.connect(dest);
+        lead.start(now);
+        lead.stop(now + 0.33);
 
-  ctx.restore();
-}
+        const bOsc = audioCtx.createOscillator();
+        const bGain = audioCtx.createGain();
+        bOsc.type = "sine";
+        bOsc.frequency.setValueAtTime(bass[Math.floor(step / 2) % bass.length], now);
+        bGain.gain.setValueAtTime(0.14, now);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        bOsc.connect(bGain);
+        bGain.connect(dest);
+        bOsc.start(now);
+        bOsc.stop(now + 0.29);
 
-function startDanceMusic(audioCtx, dest) {
-  const notes = [523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 783.99];
-  const bass = [130.81, 164.81, 196.0, 174.61];
-  let step = 0;
+        step++;
+      } catch (e) {}
+    }, 340);
 
-  const timer = setInterval(() => {
-    if (audioCtx.state === "closed") return;
-    const now = audioCtx.currentTime;
-
-    const lead = audioCtx.createOscillator();
-    const leadGain = audioCtx.createGain();
-    lead.type = "triangle";
-    lead.frequency.setValueAtTime(notes[step % notes.length], now);
-    leadGain.gain.setValueAtTime(0.001, now);
-    leadGain.gain.linearRampToValueAtTime(0.11, now + 0.03);
-    leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-    lead.connect(leadGain);
-    leadGain.connect(dest);
-    lead.start(now);
-    lead.stop(now + 0.33);
-
-    const bOsc = audioCtx.createOscillator();
-    const bGain = audioCtx.createGain();
-    bOsc.type = "sine";
-    bOsc.frequency.setValueAtTime(bass[Math.floor(step / 2) % bass.length], now);
-    bGain.gain.setValueAtTime(0.14, now);
-    bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-    bOsc.connect(bGain);
-    bGain.connect(dest);
-    bOsc.start(now);
-    bOsc.stop(now + 0.29);
-
-    step++;
-  }, 340);
-
-  return () => {
-    clearInterval(timer);
-    try { audioCtx.close(); } catch (e) {}
-  };
-}
-
-genBtn.addEventListener("click", () => {
-  const rawPrompt = promptEl.value.trim();
-  const style = styleEl.value;
-  const totalSec = parseInt(durationEl.value, 10) || 10;
-  const idea = rawPrompt || "3D characters dancing together on a colorful stage";
-  const seed = Math.floor(Math.random() * 90000) + 10000;
-  const theme = getTheme(idea, style);
-  const dancers = buildDancers(idea, seed);
-
-  if (animTimer) {
-    clearInterval(animTimer);
-    animTimer = null;
+    return () => {
+      clearInterval(timer);
+      try { audioCtx.close(); } catch (e) {}
+    };
   }
 
-  genBtn.disabled = true;
-  videoWrap.style.display = "block";
-  player.style.display = "none";
-  stageCanvas.style.display = "block";
-  downloadLink.style.display = "none";
-  mainStatus.textContent = "Characters dance video ban rahi hai...";
-  subStatus.textContent = "Movement & music render ho rahe hain...";
+  function finishGeneration(stopAudio, recorder, chunks, mimeType, totalSec, completedFlagRef) {
+    if (completedFlagRef.done) return;
+    completedFlagRef.done = true;
 
-  const ctx = stageCanvas.getContext("2d");
-  const tracks = [];
-
-  if (typeof stageCanvas.captureStream === "function") {
-    const vStream = stageCanvas.captureStream(18);
-    tracks.push(...vStream.getVideoTracks());
-  }
-
-  let stopAudio = () => {};
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) {
-      const audioCtx = new AudioCtx();
-      const dest = audioCtx.createMediaStreamDestination();
-      tracks.push(...dest.stream.getAudioTracks());
-      stopAudio = startDanceMusic(audioCtx, dest);
+    if (animTimer) {
+      clearInterval(animTimer);
+      animTimer = null;
     }
-  } catch (e) {
-    stopAudio = () => {};
+
+    try { stopAudio(); } catch (e) {}
+
+    try {
+      if (chunks && chunks.length > 0) {
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        const url = URL.createObjectURL(blob);
+        player.src = url;
+        player.style.display = "block";
+        stageCanvas.style.display = "none";
+        downloadLink.href = url;
+        downloadLink.download = "toontagram-video.webm";
+        downloadLink.textContent = "⬇️ Download Video";
+        downloadLink.style.display = "inline-block";
+      } else {
+        downloadLink.href = stageCanvas.toDataURL("image/png");
+        downloadLink.download = "toontagram-scene.png";
+        downloadLink.textContent = "⬇️ Download Scene";
+        downloadLink.style.display = "inline-block";
+      }
+    } catch (e) {
+      try {
+        downloadLink.href = stageCanvas.toDataURL("image/png");
+        downloadLink.download = "toontagram-scene.png";
+        downloadLink.textContent = "⬇️ Download Scene";
+        downloadLink.style.display = "inline-block";
+      } catch (e2) {}
+    }
+
+    mainStatus.textContent = "Video ready";
+    subStatus.textContent = `${totalSec}s dance video complete — play ya download karo.`;
+    genBtn.disabled = false;
   }
 
-  let recorder = null;
-  let chunks = [];
-  let recorderStopped = false;
-  const mimeType = pickMimeType();
+  if (genBtn) {
+    genBtn.addEventListener("click", () => {
+      const rawPrompt = (promptEl && promptEl.value ? promptEl.value : "").trim();
+      const style = styleEl ? styleEl.value : "3D Cartoon";
+      const totalSec = parseInt(durationEl ? durationEl.value : "10", 10) || 10;
+      const idea = rawPrompt || "3D animals wild dance video";
+      const seed = Math.floor(Math.random() * 90000) + 10000;
+      const theme = getTheme(idea, style);
+      const dancers = buildDancers(idea, seed);
 
-  try {
-    if (tracks.length > 0 && typeof MediaRecorder !== "undefined") {
-      const combined = new MediaStream(tracks);
-      recorder = mimeType ? new MediaRecorder(combined, { mimeType }) : new MediaRecorder(combined);
-      recorder.ondataavailable = e => {
-        if (e.data && e.data.size > 0) chunks.push(e.data);
-      };
-      recorder.onstop = () => {
-        if (recorderStopped) return;
-        recorderStopped = true;
-        stopAudio();
+      if (animTimer) {
+        clearInterval(animTimer);
+        animTimer = null;
+      }
 
-        if (chunks.length > 0) {
-          const blob = new Blob(chunks, { type: mimeType || "video/webm" });
-          const url = URL.createObjectURL(blob);
-          player.src = url;
-          player.style.display = "block";
-          stageCanvas.style.display = "none";
-          downloadLink.href = url;
-          downloadLink.download = "toontagram-video.webm";
-          downloadLink.textContent = "⬇️ Download Video";
-          downloadLink.style.display = "inline-block";
-        } else {
-          downloadLink.href = stageCanvas.toDataURL("image/png");
-          downloadLink.download = "toontagram-scene.png";
-          downloadLink.textContent = "⬇️ Download Scene";
-          downloadLink.style.display = "inline-block";
+      genBtn.disabled = true;
+      videoWrap.style.display = "block";
+      player.style.display = "none";
+      stageCanvas.style.display = "block";
+      downloadLink.style.display = "none";
+      mainStatus.textContent = "Creating your video... 0%";
+      subStatus.textContent = "Starting dance stage...";
+
+      const ctx = stageCanvas.getContext("2d");
+      const tracks = [];
+
+      try {
+        if (typeof stageCanvas.captureStream === "function") {
+          const vStream = stageCanvas.captureStream(18);
+          if (vStream) tracks.push(...vStream.getVideoTracks());
         }
+      } catch (e) {}
 
-        mainStatus.textContent = "Video ready";
-        subStatus.textContent = `${totalSec}s dance video complete — play ya download karo.`;
-        genBtn.disabled = false;
-      };
-      recorder.start(250);
-    }
-  } catch (err) {
-    recorder = null;
-  }
-
-  const start = Date.now();
-  const endTime = start + totalSec * 1000;
-
-  function renderFrame() {
-    const now = Date.now();
-    const t = Math.max(0, (now - start) / 1000);
-    const pct = Math.min(100, Math.round((t / totalSec) * 100));
-
-    drawAnimatedBackground(ctx, stageCanvas.width, stageCanvas.height, theme, t);
-    dancer
+      let stopAudio = () => {};
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          con
