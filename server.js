@@ -5,8 +5,8 @@ const app = 【entity-express¦canonical_name=express】();
 const upload = multer({ dest: 'uploads/' });
 
 // 👇 OWNER KI PEHCHAN - Ye code sirf tujhe pata hoga
-const OWNER_EMAIL = "tera-email@gmail.com";
-const OWNER_CODE = "TOON-OWNER-123"; // Tu isko badal lena
+const OWNER_EMAIL = "khanuwaid4@gmail.com
+const OWNER_CODE = "Toon 123; // 
 
 // 👇 HAR TARAH KE CHARACTERS - Miora jaisa
 const CHARACTERS = {
