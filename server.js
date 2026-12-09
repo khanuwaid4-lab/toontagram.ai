@@ -1,209 +1,60 @@
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
+// TOONTAGRAM - Step 1 - Owner + Lock System
+const 【entity-express¦canonical_name=express】 = require('【entity-express¦canonical_name=express】');
+const multer = require('multer');
+const app = 【entity-express¦canonical_name=express】();
+const upload = multer({ dest: 'uploads/' });
 
-const PORT = process.env.PORT || 3000;
-const OWNER_KEY = process.env.OWNER_KEY || "";
-const PUBLIC_DIR = path.join(__dirname, "public");
+// 👇 OWNER KI PEHCHAN - Ye code sirf tujhe pata hoga
+const OWNER_EMAIL = "tera-email@gmail.com";
+const OWNER_CODE = "TOON-OWNER-123"; // Tu isko badal lena
 
-const MIME_TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".js": "application/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".webp": "image/webp",
-  ".svg": "image/svg+xml",
-  ".mp4": "video/mp4"
+// 👇 HAR TARAH KE CHARACTERS - Miora jaisa
+const CHARACTERS = {
+  baby: "cute 3D baby cartoon, big eyes, colourful clothes",
+  sher: "cute 3D lion cartoon, friendly",
+  bandar: "funny 3D monkey cartoon, dancing",
+  dog: "cute 3D puppy cartoon",
+  cat: "cute 3D cat cartoon",
+  superhero: "3D superhero cartoon, colourful suit"
 };
 
-const OWNER_DURATION_MAP = {
-  "10s": 10,
-  "10": 10,
-  "1m": 60,
-  "60": 60,
-  "2m": 120,
-  "120": 120,
-  "5m": 300,
-  "300": 300,
-  "10m": 600,
-  "600": 600
+// 👇 HAR TARAH KI LOCATIONS
+const LOCATIONS = {
+  jungle: "dense green jungle, colourful birds",
+  beach: "beautiful blue beach, sand",
+  gaon: "indian village, khet, ghar",
+  city: "big colourful city, lights",
+  space: "colourful space, stars"
 };
 
-function sendJson(res, statusCode, payload) {
-  res.writeHead(statusCode, { "Content-Type": "application/json; charset=utf-8" });
-  res.end(JSON.stringify(payload));
-}
+app.use(express.static('public'));
+app.use(express.json());
 
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    let raw = "";
-    req.on("data", (chunk) => {
-      raw += chunk.toString();
-      if (raw.length > 1e6) {
-        reject(new Error("Payload too large"));
-        req.destroy();
-      }
-    });
-    req.on("end", () => {
-      if (!raw) return resolve({});
-      try {
-        resolve(JSON.parse(raw));
-      } catch (err) {
-        reject(new Error("Invalid JSON body"));
-      }
-    });
-    req.on("error", reject);
-  });
-}
+app.post('/api/generate-video', upload.single('image'), async (req, res) => {
+  const { prompt, story, character, location, videoSize, userEmail, ownerCode } = req.body;
+  const image = req.file;
 
-function isValidOwner(req) {
-  const key = req.headers["x-owner-key"];
+  // 1. OWNER HAI YA USER? CHECK KARO
+  const isOwner = (userEmail === OWNER_EMAIL && ownerCode === OWNER_CODE);
+  let maxDuration = 10; // User ke liye 10 sec
+  if (isOwner) maxDuration = 300; // Owner ke liye 5 minute = 300 sec
 
-  return Boolean(
-    OWNER_KEY &&
-    typeof key === "string" &&
-    key === OWNER_KEY
-  );
-}
+  // 2. LOCK - Image + Story zaroori hai
+  if (!image) return res.json({ success: false, message: "Bhai, pehle Image dalo! Bina Image ke video nahi banegi." });
+  if (!story) return res.json({ success: false, message: "Bhai, pehle Story do! Bina Story ke video nahi banegi." });
+  if (!videoSize) return res.json({ success: false, message: "Bhai, pehle Size chuno! 16:9 ya 9:16?" });
 
-function buildScenePlan(prompt, style, totalSeconds) {
-  const chunkSec = 10;
-  const sceneCount = Math.max(1, Math.ceil(totalSeconds / chunkSec));
-  const scenes = [];
-  for (let i = 1; i <= sceneCount; i++) {
-    const startSec = (i - 1) * chunkSec;
-    const endSec = Math.min(totalSeconds, i * chunkSec);
-    scenes.push({
-      scene: i,
-      startSec,
-      endSec,
-      durationSec: endSec - startSec,
-      instruction: `${prompt} — Scene ${i} (${style})`
-    });
-  }
-  return scenes;
-}
+  // 3. Prompt khali hai to Story ko hi Prompt bana do
+  let finalPrompt = prompt || story;
 
-function serveStaticFile(req, res) {
-  const urlPath = (req.url || "/").split("?")[0];
-  let relativePath = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
-  const fullPath = path.resolve(PUBLIC_DIR, relativePath);
+  // 4. Character + Location jodo - Taaki har baar nayi video bane
+  if (CHARACTERS[character]) finalPrompt += ", " + CHARACTERS[character];
+  if (LOCATIONS[location]) finalPrompt += " in " + LOCATIONS[location];
 
-  if (!fullPath.startsWith(PUBLIC_DIR)) {
-    sendJson(res, 403, { error: "Forbidden" });
-    return true;
-  }
+  console.log("Owner hai?", isOwner, "Prompt:", finalPrompt, "Size:", videoSize, "Time:", maxDuration);
 
-  if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
-    const ext = path.extname(fullPath).toLowerCase();
-    res.writeHead(200, { "Content-Type": MIME_TYPES[ext] || "application/octet-stream" });
-    fs.createReadStream(fullPath).pipe(res);
-    return true;
-  }
-
-  const fallbackIndex = path.join(PUBLIC_DIR, "index.html");
-  if (urlPath !== "/" && !urlPath.startsWith("/api/") && fs.existsSync(fallbackIndex)) {
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    fs.createReadStream(fallbackIndex).pipe(res);
-    return true;
-  }
-
-  return false;
-}
-
-const server = http.createServer(async (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-owner-key");
-
-  if (req.method === "OPTIONS") {
-    res.writeHead(204);
-    res.end();
-    return;
-  }
-
-  if (req.url === "/api/health" && req.method === "GET") {
-    return sendJson(res, 200, {
-      app: "TOONTAGRAM AI",
-      status: "Backend running",
-      version: "1.1"
-    });
-  }
-
-  if (req.url === "/api/me" && req.method === "GET") {
-    const owner = isValidOwner(req);
-    return sendJson(res, 200, owner
-      ? {
-          role: "owner",
-          videoLimit: 600,
-          unit: "seconds",
-          allowedDurations: ["10s", "1m", "2m", "5m", "10m"]
-        }
-      : {
-          role: "user",
-          videoLimit: 10,
-          unit: "seconds",
-          allowedDurations: ["10s"]
-        });
-  }
-
-  if (req.url === "/api/generate" && req.method === "POST") {
-    try {
-      const body = await readBody(req);
-      const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
-      const style = typeof body.style === "string" && body.style.trim() ? body.style.trim() : "3D Cartoon";
-      const owner = isValidOwner(req, body);
-
-      if (!prompt) {
-        return sendJson(res, 400, { error: "Prompt is required." });
-      }
-
-      let durationLabel = "10s";
-      let totalSeconds = 10;
-
-      if (owner && body.duration !== undefined) {
-        const key = String(body.duration).trim().toLowerCase();
-        if (!OWNER_DURATION_MAP[key]) {
-          return sendJson(res, 400, {
-            error: "Invalid duration. Allowed owner durations: 10s, 1m, 2m, 5m, 10m."
-          });
-        }
-        totalSeconds = OWNER_DURATION_MAP[key];
-        durationLabel = totalSeconds < 60 ? `${totalSeconds}s` : `${totalSeconds / 60}m`;
-      }
-
-      const scenes = buildScenePlan(prompt, style, totalSeconds);
-
-      return sendJson(res, 200, {
-        status: "plan_ready",
-        role: owner ? "owner" : "user",
-        duration: durationLabel,
-        seconds: totalSeconds,
-        style,
-        prompt,
-        totalScenes: scenes.length,
-        scenes,
-        message: owner
-          ? `Owner command locked: ${durationLabel} (${totalSeconds}s) across ${scenes.length} scene(s).`
-          : "User video job ready: 10s limit applied."
-      });
-    } catch (err) {
-      return sendJson(res, 400, { error: err.message || "Bad request" });
-    }
-  }
-
-  if ((req.method === "GET" || req.method === "HEAD") && serveStaticFile(req, res)) {
-    return;
-  }
-
-  return sendJson(res, 404, { error: "Route not found" });
+  // Yahan se aage GPU / Free AI ko call jayega
+  res.json({ success: true, message: "Video ban rahi hai bhai!", finalPrompt, maxDuration, videoSize });
 });
 
-server.listen(PORT, () => {
-  console.log("TOONTAGRAM AI server running on " + PORT);
-  );
-}
-    
+app.listen(3000, () => console.log("Toontagram chal raha hai"));
