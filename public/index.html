@@ -1,116 +1,88 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Toontagram AI - Dance & Video Studio</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;color:#fff;background:#090b18}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 7%;border-bottom:1px solid #252943}
-.brand{display:flex;align-items:center;gap:12px}
-.dp-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #a78bfa;background:#252943;display:block}
-.logo{font-size:23px;font-weight:800;color:#a78bfa}
-nav a{color:#ddd;text-decoration:none;margin-left:18px}
-.hero{text-align:center;padding:46px 20px 24px;background:radial-gradient(ellipse at top,#30205d,#090b18 70%)}
-h1{font-size:38px;margin:10px}
-h1 span{color:#a78bfa}
-.hero p{color:#c1c3d5;line-height:1.6}
-.panel{max-width:660px;margin:22px auto;padding:24px;background:#15182b;border:1px solid #333653;border-radius:18px;text-align:left}
-.dp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#0d1020;border:1px solid #333653;border-radius:12px;margin-bottom:14px}
-.dp-info{display:flex;align-items:center;gap:12px}
-.dp-preview-sm{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #ec4899;background:#252943}
-.dp-btn{padding:10px 14px;border-radius:9px;background:#7c3aed;color:#fff;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap}
-label{display:block;margin:15px 0 8px;font-weight:bold}
-textarea,select,input[type="file"]{width:100%;padding:13px;border-radius:10px;border:1px solid #414563;background:#0d1020;color:white;font-size:15px}
-textarea{min-height:96px;resize:vertical}
-button.primary{width:100%;margin-top:22px;padding:16px;border:0;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b);color:white;font-size:17px;font-weight:bold;cursor:pointer}
-button.primary:disabled{opacity:0.6;cursor:not-allowed}
-.status-box{margin-top:16px;padding:14px;border-radius:12px;background:#0d1020;border:1px solid #333653;font-size:16px;font-weight:bold;color:#fde047;text-align:center}
-.sub-status{font-size:12px;color:#9ca3af;margin-top:6px;text-align:center;word-break:break-word}
-.video-wrap{margin-top:16px;display:none;background:#0d1020;border:1px solid #333653;border-radius:12px;padding:14px}
-video,canvas.stage{width:100%;border-radius:10px;background:#000;display:block}
-.dl-btn{display:inline-block;width:100%;text-align:center;margin-top:12px;padding:14px;border-radius:10px;background:#10b981;color:#062016;font-weight:bold;text-decoration:none}
-footer{text-align:center;padding:28px;color:#999db5;font-size:13px}
-@media(max-width:600px){h1{font-size:30px}nav a{margin-left:8px;font-size:13px}.dp-bar{flex-direction:column;align-items:flex-start}.dp-btn{width:100%;text-align:center}}
-</style>
-</head>
-<body>
+<!-- TOONTAGRAM - Step 2 - Canva / Miora jaisa UI -->
 
-<header>
- <div class="brand">
-  <img id="headerDp" class="dp-avatar" alt="Profile DP" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%234c1d95'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='28' font-family='Arial'%3ET%3C/text%3E%3C/svg%3E">
-  <div class="logo">TOONTAGRAM AI</div>
- </div>
- <nav>
-  <a href="#studio">Studio</a>
- </nav>
-</header>
+<h2>🎬 TOONTAGRAM AI</h2>
 
-<section class="hero">
- <h1>3D <span>Dance Studio</span></h1>
- <p>Characters dance aur move karenge — sirf image zoom nahi.</p>
-</section>
+<!-- 1. IMAGE -->
+<p>1. Image Dalo (Zaroori hai)</p>
+<input type="file" id="imageInput" accept="image/*">
 
-<section class="panel" id="studio">
- <h2>🎬 Animated Character Studio</h2>
+<!-- 2. STORY -->
+<p>2. Story Likho (Zaroori hai)</p>
+<textarea id="storyInput" placeholder="Jaise - Ek baby jungle me gaya, usne dance kiya..."></textarea>
 
- <div class="dp-bar">
-  <div class="dp-info">
-   <img id="studioDp" class="dp-preview-sm" alt="Selected DP" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%234c1d95'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='28' font-family='Arial'%3ET%3C/text%3E%3C/svg%3E">
-   <div>
-    <div style="font-weight:bold;font-size:14px">Platform DP</div>
-    <div style="font-size:12px;color:#aeb1c8">Apni pasand ki DP photo lagao</div>
-   </div>
-  </div>
-  <label for="dpInput" class="dp-btn" style="margin:0">Change DP</label>
-  <input type="file" id="dpInput" accept="image/*" style="display:none">
- </div>
+<!-- 3. PROMPT -->
+<p>3. Prompt Likho (Agar khali chhoda to Story se hi bana dega)</p>
+<input type="text" id="promptInput" placeholder="Jaise - baby dance kar raha hai">
 
- <label for="prompt">Your Video Idea</label>
- <textarea id="prompt" maxlength="2000" placeholder="Example: Cute 3D baby lion, panda, bunny and robot dancing in sunny jungle..."></textarea>
+<!-- 4. CHARACTER CHUNO -->
+<p>4. Character Chuno</p>
+<button onclick="selectCharacter('baby')">👶 3D Baby</button>
+<button onclick="selectCharacter('sher')">🦁 Sher</button>
+<button onclick="selectCharacter('bandar')">🐵 Bandar</button>
+<button onclick="selectCharacter('dog')">🐶 Dog</button>
+<button onclick="selectCharacter('cat')">🐱 Cat</button>
+<button onclick="selectCharacter('superhero')">🦸 Superhero</button>
 
- <label for="style">Animation Style</label>
- <select id="style">
-  <option value="3D Cartoon">3D Cartoon</option>
-  <option value="Kids Dance">Kids Dance</option>
-  <option value="Fantasy Stage">Fantasy Stage</option>
-  <option value="Space Party">Space Party</option>
- </select>
+<!-- 5. LOCATION CHUNO -->
+<p>5. Location Chuno</p>
+<button onclick="selectLocation('jungle')">🌴 Jungle</button>
+<button onclick="selectLocation('beach')">🏖️ Beach</button>
+<button onclick="selectLocation('gaon')">🏡 Gaon</button>
+<button onclick="selectLocation('city')">🏙️ City</button>
+<button onclick="selectLocation('space')">🚀 Space</button>
 
- <label for="duration">Video Duration</label>
- <select id="duration">
-  <option value="10">10 Seconds</option>
-  <option value="15">15 Seconds</option>
-  <option value="30">30 Seconds</option>
-  <option value="60">1 Minute</option>
- </select> <label for="aspectRatio">Canvas Size / Ratio (16:9, 9:16, 1:1, 4:5)</label>
-<select id="aspectRatio">
-  <option value="16:9">16:9 (Landscape / YouTube - 1280x720)</option>
-  <option value="9:16">9:16 (Vertical / Reels & Shorts - 720x1280)</option>
-  <option value="1:1">1:1 (Square Post - 900x900)</option>
-  <option value="4:5">4:5 (Portrait Card - 880x1100)</option>
-</select>
+<!-- 6. SIZE CHUNO -->
+<p>6. Size Chuno (Zaroori hai)</p>
+<button onclick="selectSize('16:9')">16:9 - YouTube</button>
+<button onclick="selectSize('9:16')">9:16 - Reels / Shorts</button>
+<button onclick="selectSize('1:1')">1:1 - Post</button>
 
-<label for="customMinutes">Custom Minutes (Maalik ke hisaab se - jaise 1, 5, 10)</label>
-<input type="number" id="customMinutes" min="0.1" max="60" step="0.5" placeholder="Jaise 10 minute (ya prompt mein '10 minute' likhein)">
- 
+<!-- 7. OWNER CODE (Sirf tere liye) -->
+<p>Owner ho to Code dalo (User ko mat batana)</p>
+<input type="text" id="ownerCode" placeholder="Owner Code">
+<input type="text" id="userEmail" placeholder="Apna Email">
 
- <button type="button" class="primary" id="generate">✨ Generate Video</button>
+<br><br>
+<!-- 8. MIC WALA BUTTON - Tu bol ke bhi bana sakta hai -->
+<button onclick="startListening()">🎤 Bol Ke Story Do (Sirf Owner)</button>
+<br><br>
+<button onclick="generateVideo()" style="background:yellow; padding:10px;">✨ VIDEO BANAO</button>
 
- <div class="status-box" id="mainStatus">Prompt likho aur Generate Video dabao.</div>
- <div class="sub-status" id="subStatus">Ready</div>
+<p id="result"></p>
 
- <div class="video-wrap" id="videoWrap">
-  <video id="player" controls playsinline style="display:none"></video>
-  <canvas id="stageCanvas" class="stage" width="640" height="360" style="display:none"></canvas>
-  <a id="downloadLink" class="dl-btn" download="toontagram-video.webm" style="display:none">⬇️ Download Video</a>
- </div>
-</section>
+<script>
+let selectedCharacter = "baby";
+let selectedLocation = "jungle";
+let selectedSize = "";
 
-<footer>TOONTAGRAM AI © 2026</footer>
+function selectCharacter(c){ selectedCharacter = c; alert("Character chuna: " + c); }
+function selectLocation(l){ selectedLocation = l; alert("Location chuni: " + l); }
+function selectSize(s){ selectedSize = s; alert("Size chuna: " + s); }
 
-<script src="/app.js"></script>
-</body>
-   </html>
- 
+// Mic wala - Tu bolega to Story likh jayegi
+function startListening(){
+  const recognition = new webkitSpeechRecognition();
+  recognition.lang = 'hi-IN';
+  recognition.onresult = (e) => {
+    document.getElementById('storyInput').value = e.results[0][0].transcript;
+    alert("Sun liya bhai: " + e.results[0][0].transcript);
+  };
+  recognition.start();
+}
+
+async function generateVideo(){
+  const form = new FormData();
+  form.append('image', document.getElementById('imageInput').files[0]);
+  form.append('story', document.getElementById('storyInput').value);
+  form.append('prompt', document.getElementById('promptInput').value);
+  form.append('character', selectedCharacter);
+  form.append('location', selectedLocation);
+  form.append('videoSize', selectedSize);
+  form.append('userEmail', document.getElementById('userEmail').value);
+  form.append('ownerCode', document.getElementById('ownerCode').value);
+
+  const res = await fetch('/api/generate-video', { method: 'POST', body: form });
+  const data = await res.json();
+  document.getElementById('result').innerText = data.message + " | Time: " + data.maxDuration + " sec";
+}
+</script>
