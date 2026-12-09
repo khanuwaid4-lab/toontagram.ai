@@ -23,4 +23,5 @@ app.post('/api/generate-video', upload.single('image'), async (req, res) => {
   res.json({ success: true, message: "Video ban rahi hai bhai!", finalPrompt, maxDuration, videoSize });
 });
 
-app.listen(3000, () => console.log("Toontagram chal raha hai"));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log("Toontagram chal raha hai - " + PORT));
